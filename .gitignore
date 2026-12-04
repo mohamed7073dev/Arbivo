@@ -155,3 +155,32 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- Next.js / Arbivo additions ---
+/.next/
+/out/
+/build
+.DS_Store
+*.pem
+.pnpm-debug.log*
+
+# Environment files: never commit secrets. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# TypeScript
+next-env.d.ts
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Supabase local dev
+supabase/.branches
+supabase/.temp

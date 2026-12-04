@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/* -----------------------------------------------------------------------------
+ * Arbivo design tokens
+ * Brand palette (dark theme by default). Components use the semantic tokens
+ * (bg-background, text-muted-foreground, border-border, …) rather than raw hex.
+ * -------------------------------------------------------------------------- */
+:root {
+  --brand-bg: #0b1220;
+  --brand-surface: #151f2e;
+  --brand-accent: #10b981;
+  --brand-accent-hover: #059669;
+  --brand-text: #f8fafc;
+  --brand-text-secondary: #94a3b8;
+  --brand-border: #263244;
+  --brand-positive: #34d399;
+  --brand-negative: #f87171;
+
+  --background: var(--brand-bg);
+  --foreground: var(--brand-text);
+  --card: var(--brand-surface);
+  --card-foreground: var(--brand-text);
+  --popover: var(--brand-surface);
+  --popover-foreground: var(--brand-text);
+  --primary: var(--brand-accent);
+  --primary-hover: var(--brand-accent-hover);
+  /* Dark text on the green accent keeps WCAG AA contrast (white on #10B981 does not). */
+  --primary-foreground: var(--brand-bg);
+  --secondary: #1c2738;
+  --secondary-foreground: var(--brand-text);
+  --muted: #1a2433;
+  --muted-foreground: var(--brand-text-secondary);
+  --accent: #1c2738;
+  --accent-foreground: var(--brand-text);
+  --destructive: var(--brand-negative);
+  --destructive-foreground: var(--brand-bg);
+  --positive: var(--brand-positive);
+  --negative: var(--brand-negative);
+  --warning: #fbbf24;
+  --border: var(--brand-border);
+  --input: var(--brand-border);
+  --ring: var(--brand-accent);
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
