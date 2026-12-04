@@ -150,6 +150,8 @@ select pg_temp.expect(pg_temp.fails_as(:A, pg_temp.analysis_sql('smartphones')),
 select pg_temp.expect(pg_temp.fails_as(:A, pg_temp.analysis_sql('gaming-consoles',
   $q$(select id from public.products where slug = 'does-not-exist')$q$)) = false,
   'null product (unknown slug) is allowed');
+select pg_temp.expect((select count(*) = 2 from public.usage_events where user_id = :A),
+  'each saved analysis records a usage event');
 select pg_temp.expect(pg_temp.fails_as(:A, format($q$insert into public.saved_analyses (user_id, category_id, title, condition, purchase_price_cents, estimated_resale_price_cents, selling_fee_percent, estimated_fees_cents, additional_expenses_cents, estimated_profit_cents, max_purchase_price_cents) select %L, id, 'x', 'new', 1, 1, 0, 0, 0, 0, 0 from public.categories where slug = 'gaming-consoles'$q$, :B)),
   'user cannot save an analysis for another user');
 select pg_temp.expect(pg_temp.scalar_as(:B, 'select count(*) from public.saved_analyses')::int = 0,
@@ -175,6 +177,18 @@ select pg_temp.expect(pg_temp.fails_as(:A, pg_temp.analysis_sql('gaming-consoles
   'the 11th analysis in a month is rejected for Preview (limit 10)');
 select pg_temp.expect(pg_temp.scalar_as(:A, $q$select public.get_my_entitlements() -> 'usage' ->> 'analyses_used'$q$)::int = 10,
   'entitlements report 10 analyses used');
+select pg_temp.expect(not pg_temp.fails_as(:A, 'delete from public.saved_analyses'),
+  'user can delete own analyses');
+select pg_temp.expect(pg_temp.scalar_as(:A, $q$select public.get_my_entitlements() -> 'usage' ->> 'analyses_used'$q$)::int = 10,
+  'deleting analyses does not give usage back');
+select pg_temp.expect(pg_temp.fails_as(:A, pg_temp.analysis_sql('gaming-consoles')),
+  'quota still applies after deleting analyses');
+select pg_temp.expect(pg_temp.fails_as(:A, $q$insert into public.usage_events (user_id, event_type) values (auth.uid(), 'analysis_saved')$q$),
+  'user cannot write usage events');
+select pg_temp.expect(pg_temp.fails_as(:A, 'delete from public.usage_events'),
+  'user cannot delete usage events');
+select pg_temp.expect(pg_temp.scalar_as(:B, 'select count(*) from public.usage_events')::int = 0,
+  'users cannot see other users usage');
 
 -- ---------------------------------------------------------------- upgrades (privileged)
 update public.subscriptions set status = 'canceled' where user_id = :B;

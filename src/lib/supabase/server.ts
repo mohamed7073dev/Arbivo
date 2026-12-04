@@ -10,9 +10,11 @@ import type { Database } from "./database.types";
  * Returns null when Supabase environment variables are not configured.
  */
 export async function createClient() {
+  // Read cookies first so callers are always request-time (never prerendered),
+  // whether or not Supabase is configured.
+  const cookieStore = await cookies();
   const config = getSupabasePublicConfig();
   if (!config) return null;
-  const cookieStore = await cookies();
 
   return createServerClient<Database>(config.url, config.publishableKey, {
     cookies: {

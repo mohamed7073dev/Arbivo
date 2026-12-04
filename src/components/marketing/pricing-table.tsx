@@ -27,7 +27,7 @@ export async function PricingTable() {
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-lg font-semibold">{plan.name}</h3>
-                {recommended && <Badge>Most popular</Badge>}
+                {recommended && <Badge>Recommended</Badge>}
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 {copy?.tagline ?? plan.description}

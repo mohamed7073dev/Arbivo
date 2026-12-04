@@ -129,6 +129,15 @@ type SavedAnalysisRow = {
   notes: string | null;
 } & Timestamps;
 
+type UsageEventRow = {
+  id: number;
+  user_id: string;
+  event_type: "analysis_saved";
+  quantity: number;
+  metadata: Json;
+  created_at: string;
+};
+
 type Table<Row, InsertKeys extends keyof Row, UpdateKeys extends keyof Row> = {
   Row: Row;
   Insert: Partial<Row> & Pick<Row, InsertKeys>;
@@ -169,6 +178,7 @@ export type Database = {
         | "max_purchase_price_cents",
         "title" | "notes"
       >;
+      usage_events: Table<UsageEventRow, "user_id" | "event_type", never>;
     };
     Views: { [_ in never]: never };
     Functions: {

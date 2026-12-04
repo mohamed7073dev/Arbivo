@@ -31,6 +31,13 @@ export async function updateSession(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet, headers) {
+        // When a request carries a session that was already revoked (e.g. a background
+        // prefetch that started before a password change rotated the session), Supabase
+        // answers by deleting every auth cookie. Applying that here would race with — and
+        // wipe out — the fresh session cookie the browser just received. Ignore pure
+        // deletions in the proxy: the request is still treated as signed out, and explicit
+        // logouts go through the signOut Server Action, which does clear cookies.
+        if (cookiesToSet.length > 0 && cookiesToSet.every(isCookieRemoval)) return;
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) =>
@@ -58,6 +65,10 @@ export async function updateSession(request: NextRequest) {
   }
 
   return response;
+}
+
+function isCookieRemoval(cookie: { value: string; options?: { maxAge?: number } }) {
+  return cookie.value === "" || cookie.options?.maxAge === 0;
 }
 
 function redirectToLogin(request: NextRequest, next: string) {

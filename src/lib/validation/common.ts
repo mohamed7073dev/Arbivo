@@ -62,6 +62,8 @@ export type FormState = {
   status: "idle" | "success" | "error";
   message?: string;
   fieldErrors?: FieldErrors;
+  /** Submitted values echoed back so forms keep user input after an error (never passwords). */
+  fields?: Record<string, string>;
 };
 
 export const initialFormState: FormState = { status: "idle" };
@@ -77,4 +79,11 @@ export function formDataToObject(formData: FormData): Record<string, string> {
 
 export function fieldErrorsFrom(error: z.ZodError): FieldErrors {
   return z.flattenError(error).fieldErrors as FieldErrors;
+}
+
+/** Submitted values safe to send back to the browser: drops anything password-like. */
+export function echoFields(raw: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(raw).filter(([key]) => !/password/i.test(key) && !key.startsWith("$")),
+  );
 }

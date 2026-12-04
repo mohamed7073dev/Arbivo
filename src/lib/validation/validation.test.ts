@@ -129,3 +129,18 @@ describe("preferences schema", () => {
     ).toBe(false);
   });
 });
+
+describe("echoFields", () => {
+  it("never echoes password fields back to the browser", async () => {
+    const { echoFields } = await import("./common");
+    expect(
+      echoFields({
+        email: "a@b.co",
+        password: "x",
+        confirmPassword: "y",
+        currentPassword: "z",
+        $ACTION_ID: "1",
+      }),
+    ).toEqual({ email: "a@b.co" });
+  });
+});
