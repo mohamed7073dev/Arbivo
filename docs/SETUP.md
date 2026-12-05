@@ -130,13 +130,19 @@ Visit <http://localhost:3000>, create an account, and confirm the email.
    build settings as they are.
 4. Expand **Environment Variables** and add:
 
-   | Name                                   | Value                                       | Environments                     |
-   | -------------------------------------- | ------------------------------------------- | -------------------------------- |
-   | `NEXT_PUBLIC_SUPABASE_URL`             | Project URL from step 1d                    | Production, Preview, Development |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key from step 1d                | Production, Preview, Development |
-   | `NEXT_PUBLIC_SITE_URL`                 | `https://arbivo.vercel.app` (your real URL) | Production only                  |
+   | Name                                   | Value                                             | Environments                     |
+   | -------------------------------------- | ------------------------------------------------- | -------------------------------- |
+   | `NEXT_PUBLIC_SUPABASE_URL`             | Project URL from step 1d                          | Production, Preview, Development |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key from step 1d                      | Production, Preview, Development |
+   | `NEXT_PUBLIC_SITE_URL`                 | `https://arbivo-eosin.vercel.app` (your real URL) | Production only                  |
 
-   (Preview deployments use their own URL automatically.)
+   (Preview deployments use their own URL automatically.) Add `NEXT_PUBLIC_SITE_URL` as type
+   **Config**, not Secret: it is a public address, and Vercel warns about `NEXT_PUBLIC_` secrets.
+
+   **Check the real address.** Vercel adds a suffix when a name is taken, so the production
+   domain is `arbivo-eosin.vercel.app`, not `arbivo.vercel.app` (that one belongs to someone
+   else). Find it under the deployment's **Domains**. Use the same address in Supabase's Site
+   URL and Redirect URLs, otherwise confirmation emails land on the wrong site.
 
 5. Click **Deploy**. Plan: **Hobby (free)**. Don't add a custom domain or upgrade yet.
 6. Copy the deployment URL and add it to Supabase's **Site URL** and **Redirect URLs**
