@@ -5,7 +5,8 @@
 ### Changed
 
 - Signed-in users are no longer stuck in the dashboard: the sidebar (desktop and mobile) and the
-  account menu link to the Arbivo website, and the website header swaps Login / Start for free
+  account menu link to the Arbivo website (plus a top-bar shortcut: a globe icon next to the
+  bell on phones, a labeled "Website" button next to the plan badge on wider screens), and the website header swaps Login / Start for free
   for a "Go to dashboard" button when you're signed in (read in a streamed Suspense hole, so the
   pages stay prerendered).
 - Brand palette is now carbon black, warm white and electric lime (logo, favicon, tokens), with

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, MenuIcon, Search } from "lucide-react";
+import { Bell, Globe, MenuIcon, Search } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -56,6 +56,18 @@ export function Topbar({ userArea }: { userArea: React.ReactNode }) {
         <Button asChild variant="ghost" size="icon" aria-label="Notifications">
           <Link href="/dashboard/notifications">
             <Bell />
+          </Link>
+        </Button>
+        {/* Icon-only on phones (next to the bell); labeled on wider screens (next to the plan badge). */}
+        <Button
+          asChild
+          variant="ghost"
+          className="size-10 px-0 sm:h-10 sm:w-auto sm:gap-1.5 sm:px-3"
+          title="Arbivo website"
+        >
+          <Link href="/" aria-label="Arbivo website">
+            <Globe aria-hidden />
+            <span className="hidden sm:inline">Website</span>
           </Link>
         </Button>
         {userArea}
