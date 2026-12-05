@@ -18,6 +18,8 @@ export type PlanMarketing = {
   defaultMonthlyPriceCents: number;
   defaultMonthlyAnalysisLimit: number;
   defaultFeatures: FeatureKey[];
+  /** One-line summary of category access — the main difference between plans. */
+  categoryHeadline: string;
   /** Category names shown on the pricing page. */
   categories: string[];
   /** Plain-language bullets. `planned: true` marks items that are not live yet. */
@@ -28,6 +30,7 @@ export type PlanMarketing = {
 export const PLAN_MARKETING: PlanMarketing[] = [
   {
     slug: "preview",
+    categoryHeadline: "Preview access",
     name: "Preview",
     tagline: "Explore Arbivo for free.",
     defaultMonthlyPriceCents: 0,
@@ -43,6 +46,7 @@ export const PLAN_MARKETING: PlanMarketing[] = [
   },
   {
     slug: "starter",
+    categoryHeadline: "Gaming",
     name: "Starter",
     tagline: "For gaming-focused resellers.",
     defaultMonthlyPriceCents: 999,
@@ -64,6 +68,7 @@ export const PLAN_MARKETING: PlanMarketing[] = [
   },
   {
     slug: "pro",
+    categoryHeadline: "Gaming + electronics",
     name: "Pro",
     tagline: "Expand into electronics.",
     defaultMonthlyPriceCents: 1999,
@@ -95,6 +100,7 @@ export const PLAN_MARKETING: PlanMarketing[] = [
   },
   {
     slug: "elite",
+    categoryHeadline: "Every category",
     name: "Elite",
     tagline: "Every category, plus business tools.",
     defaultMonthlyPriceCents: 3999,
@@ -133,3 +139,45 @@ export const PLAN_MARKETING: PlanMarketing[] = [
 export function getPlanMarketing(slug: string): PlanMarketing | undefined {
   return PLAN_MARKETING.find((p) => p.slug === slug);
 }
+
+/**
+ * Category access by plan for the detailed comparison. Mirrors `plan_categories` in
+ * supabase/migrations/20261204000300_reference_data.sql (Elite includes all categories).
+ * "preview" = limited access, "full" = full access, null = not included.
+ */
+export const CATEGORY_ACCESS_MATRIX: {
+  label: string;
+  planned: boolean;
+  access: Record<PlanSlug, "full" | "preview" | null>;
+}[] = [
+  {
+    label: "Gaming consoles",
+    planned: false,
+    access: { preview: "preview", starter: "full", pro: "full", elite: "full" },
+  },
+  {
+    label: "Video games & gaming accessories",
+    planned: true,
+    access: { preview: null, starter: "full", pro: "full", elite: "full" },
+  },
+  {
+    label: "Smartphones, tablets, laptops & desktops",
+    planned: true,
+    access: { preview: null, starter: null, pro: "full", elite: "full" },
+  },
+  {
+    label: "Computer components & audio",
+    planned: true,
+    access: { preview: null, starter: null, pro: "full", elite: "full" },
+  },
+  {
+    label: "Power tools, cameras, collectibles & appliances",
+    planned: true,
+    access: { preview: null, starter: null, pro: null, elite: "full" },
+  },
+  {
+    label: "All future categories",
+    planned: true,
+    access: { preview: null, starter: null, pro: null, elite: "full" },
+  },
+];

@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, Check, Clock } from "lucide-react";
 import { CATEGORY_OVERVIEW, FAQ, FEATURE_CARDS, HOW_IT_WORKS } from "@/config/marketing";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -11,7 +17,7 @@ export function StatusBadge({ status }: { status: "available" | "planned" }) {
     </Badge>
   ) : (
     <Badge variant="neutral">
-      <Clock aria-hidden /> Coming later
+      <Clock aria-hidden /> Coming soon
     </Badge>
   );
 }
@@ -78,47 +84,29 @@ export function HowItWorksSteps() {
 export function FaqList({ limit }: { limit?: number }) {
   const items = limit ? FAQ.slice(0, limit) : FAQ;
   return (
-    <div className="divide-y divide-border rounded-xl border border-border bg-card">
-      {items.map((item) => (
-        <details
-          key={item.q}
-          className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden"
-        >
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md font-medium">
-            {item.q}
-            <span
-              className="text-muted-foreground transition-transform group-open:rotate-45"
-              aria-hidden
-            >
-              +
-            </span>
-          </summary>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
-        </details>
+    <Accordion type="single" collapsible className="border-t border-border">
+      {items.map((item, i) => (
+        <AccordionItem key={item.q} value={`faq-${i}`}>
+          <AccordionTrigger className="text-base sm:text-lg">{item.q}</AccordionTrigger>
+          <AccordionContent className="text-base">{item.a}</AccordionContent>
+        </AccordionItem>
       ))}
-    </div>
+    </Accordion>
   );
 }
 
 export function FinalCta() {
   return (
-    <section className="py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-border bg-card p-8 sm:p-10 md:flex-row md:items-center">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Know your numbers before you buy.
-            </h2>
-            <p className="mt-2 max-w-xl text-muted-foreground">
-              Create a free Preview account and run your first profit analysis in under a minute.
-            </p>
-          </div>
-          <Button asChild size="lg">
-            <Link href="/register">
-              Get Started <ArrowRight />
-            </Link>
-          </Button>
-        </div>
+    <section className="theme-lime">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-10 px-4 py-24 sm:px-6 sm:py-32 md:flex-row md:items-end md:justify-between">
+        <h2 className="max-w-3xl text-5xl leading-[0.98] font-semibold tracking-tighter text-balance sm:text-7xl">
+          Your next opportunity is out there.
+        </h2>
+        <Button asChild size="lg" className="h-14 shrink-0 rounded-full px-8 text-base">
+          <Link href="/register">
+            Get Started for Free <ArrowRight />
+          </Link>
+        </Button>
       </div>
     </section>
   );

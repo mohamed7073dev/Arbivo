@@ -1,5 +1,26 @@
 # Changelog
 
+## [Unreleased] — Homepage experience & brand refresh (2026-12-05)
+
+### Changed
+
+- Brand palette is now carbon black, warm white and electric lime (logo, favicon, tokens), with
+  scoped `theme-light` / `theme-lime` / `theme-dark` section themes.
+- New homepage built for progressive disclosure: hero with a labeled example opportunity and an
+  original console illustration; core feature strip; Discover / Understand / Analyze showcase
+  with mini interface previews; secondary features bento; category showcase with plan tiers;
+  three-step how-it-works; pricing led by category access with a collapsible full comparison;
+  accessible FAQ accordion; lime final call to action; four-column footer.
+- Dashboard: first-run welcome with two primary actions and an optional getting-started
+  checklist (stats appear after the first saved analysis); sidebar grouped into core tools,
+  "Coming soon" and account; info pop-overs explain ROI, margin, break-even and max buy price.
+
+### Added
+
+- Sign-up-free interactive profit demo on the homepage, using the same validation and
+  calculator as the Product Analyzer (`src/lib/calculator/demo.ts`, with unit tests).
+- Accordion, animated number, info tip and scroll-reveal components.
+
 ## [Unreleased] — Phase 1 Foundation (2026-12-04)
 
 ### Added

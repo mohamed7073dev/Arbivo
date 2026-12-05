@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { FormMessage } from "@/components/ui/form-message";
+import { InfoTip } from "@/components/ui/info-tip";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { cn } from "@/lib/utils";
@@ -324,20 +325,29 @@ function ResultsPanel({ result, ready }: { result: ProfitResult | null; ready: b
     [
       "Total estimated expenses",
       formatCents(result.totalExpensesCents),
-      "Fees + shipping + repairs + transport + other",
+      "Selling fees plus shipping, repairs, transportation and other costs.",
     ],
     [
       "Total upfront investment",
       formatCents(result.upfrontInvestmentCents),
-      "Purchase price + repairs + transport + other",
+      "The cash you put in before the sale: purchase price plus repairs, transportation and other costs.",
     ],
-    ["ROI", formatPercent(result.roiPercent), "Net profit ÷ upfront investment"],
-    ["Profit margin", formatPercent(result.marginPercent), "Net profit ÷ resale price"],
+    [
+      "ROI",
+      formatPercent(result.roiPercent),
+      "Return on investment: net profit ÷ upfront investment. Compares what you earn with the cash you put in.",
+    ],
+    [
+      "Profit margin",
+      formatPercent(result.marginPercent),
+      "Net profit ÷ resale price. The share of the sale price you keep.",
+    ],
     [
       "Break-even resale price",
       result.breakEvenResalePriceCents === null
         ? "Not possible"
         : formatCents(result.breakEvenResalePriceCents),
+      "The lowest sale price at which you don't lose money, after fees and costs.",
     ],
   ];
 
@@ -358,17 +368,23 @@ function ResultsPanel({ result, ready }: { result: ProfitResult | null; ready: b
         </div>
         <dl className="mt-3 divide-y divide-border text-sm">
           {rows.map(([label, value, hint]) => (
-            <div key={label} className="flex items-baseline justify-between gap-4 py-2.5">
-              <dt>
-                <span className="text-muted-foreground">{label}</span>
-                {hint && <span className="block text-[11px] text-muted-foreground/70">{hint}</span>}
+            <div key={label} className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="flex items-center gap-1 text-muted-foreground">
+                {label}
+                {hint && <InfoTip label={label}>{hint}</InfoTip>}
               </dt>
               <dd className="font-medium tabular">{value}</dd>
             </div>
           ))}
         </dl>
         <div className="mt-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
-          <p className="text-xs text-muted-foreground">Maximum recommended purchase price</p>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            Maximum recommended purchase price
+            <InfoTip label="maximum recommended purchase price">
+              Resale price minus fees, all costs and your desired profit. Pay more than this and you
+              won&apos;t hit your profit target.
+            </InfoTip>
+          </p>
           <p className="mt-0.5 text-lg font-semibold tabular">
             {result.maxPurchasePriceCents < 0
               ? "Not achievable"

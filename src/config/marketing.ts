@@ -6,10 +6,12 @@ import {
   Camera,
   Cpu,
   Gamepad2,
+  Gem,
   Hammer,
   Headphones,
   Laptop,
   LineChart,
+  Radar,
   Refrigerator,
   ScanSearch,
   Search,
@@ -125,33 +127,152 @@ export const HOW_IT_WORKS = [
   },
 ];
 
+/* ------------------------------------------------------------------ homepage */
+
+/** The three primary capabilities, introduced right below the hero. */
+export const CORE_FEATURES: {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  status: Availability;
+}[] = [
+  {
+    icon: Radar,
+    title: "Deal Discovery",
+    description: "Surface products listed below what they typically resell for.",
+    status: "planned",
+  },
+  {
+    icon: LineChart,
+    title: "Price Intelligence",
+    description: "See what an item is really worth, backed by sold-price history.",
+    status: "planned",
+  },
+  {
+    icon: Calculator,
+    title: "Profit Analysis",
+    description: "Know your net profit, ROI and maximum buy price before you pay.",
+    status: "available",
+  },
+];
+
+/** Shown in the demo's product picker. Names match the console catalog seed. */
+export const DEMO_PRODUCTS = [
+  "PlayStation 5 Slim",
+  "PlayStation 5 Pro",
+  "Xbox Series X",
+  "Xbox Series S",
+  "Nintendo Switch OLED",
+  "Nintendo Switch 2",
+  "Steam Deck",
+] as const;
+
+/** Category showcase. Tiers mirror plan_categories in the reference-data migration. */
+export const CATEGORY_SHOWCASE: {
+  icon: LucideIcon;
+  name: string;
+  description: string;
+  tier: string;
+  status: Availability;
+}[] = [
+  {
+    icon: Gamepad2,
+    name: "Gaming consoles",
+    description: "PlayStation, Xbox, Nintendo Switch and Steam Deck — 17 console families.",
+    tier: "Preview (limited) · Starter and up",
+    status: "available",
+  },
+  {
+    icon: Smartphone,
+    name: "Smartphones",
+    description: "Phones and tablets.",
+    tier: "Pro",
+    status: "planned",
+  },
+  {
+    icon: Cpu,
+    name: "Computer components",
+    description: "Graphics cards, processors and more.",
+    tier: "Pro",
+    status: "planned",
+  },
+  {
+    icon: Laptop,
+    name: "Laptops",
+    description: "Laptops and desktops.",
+    tier: "Pro",
+    status: "planned",
+  },
+  {
+    icon: Hammer,
+    name: "Power tools",
+    description: "Drills, saws and tool kits.",
+    tier: "Elite",
+    status: "planned",
+  },
+  {
+    icon: Camera,
+    name: "Cameras",
+    description: "Bodies, lenses and gear.",
+    tier: "Elite",
+    status: "planned",
+  },
+  {
+    icon: Gem,
+    name: "Collectibles",
+    description: "Cards, figures and more.",
+    tier: "Elite",
+    status: "planned",
+  },
+];
+
+export const HOME_STEPS = [
+  {
+    title: "Discover",
+    description:
+      "Spot an item worth a closer look — on your own today, with Arbivo's deal discovery soon.",
+  },
+  {
+    title: "Analyze",
+    description: "Enter the price and costs. Arbivo shows your real profit, ROI and max buy price.",
+  },
+  {
+    title: "Flip",
+    description: "Buy with confidence, resell, and keep a record of every decision.",
+  },
+];
+
 export const FAQ = [
   {
-    q: "What does Arbivo do today?",
-    a: "Arbivo currently offers a manual profit calculator for resellers: you enter the purchase price, your expected resale price and your costs, and Arbivo calculates fees, net profit, ROI, margin, break-even price and the maximum purchase price for your target profit. You can save analyses to your account. Gaming consoles are the first supported category.",
+    q: "How does Arbivo work?",
+    a: "You pick the product you're considering, enter what it costs to buy and what you expect to sell it for, and add your selling fees and other costs. Arbivo calculates your net profit, ROI, profit margin, break-even price and the most you should pay. You can save every analysis to your account.",
+  },
+  {
+    q: "Which product categories are supported?",
+    a: "Gaming consoles are supported today: 17 console families across PlayStation, Xbox, Nintendo Switch and Steam Deck. Smartphones, computer components, laptops, power tools, cameras, collectibles and more are planned, and are clearly marked as coming soon.",
+  },
+  {
+    q: "How accurate are the resale prices?",
+    a: "Today you enter the expected resale price yourself, so results are only as accurate as your estimate. The fee and profit maths is exact. Automated estimates from licensed sold-price data are planned; when they arrive they will show a confidence level, because no estimate is perfect.",
   },
   {
     q: "Does Arbivo show live marketplace listings?",
-    a: "Not yet. The Deal Finder is in development. Arbivo will only use marketplace data from sources whose access permissions and commercial usage rights have been reviewed. Anything shown as a sample listing today is clearly labeled demonstration data.",
+    a: "Not yet. Deal discovery is in development. Arbivo will only use marketplace data from sources whose access permissions and commercial usage rights have been reviewed. Example listings on this site are clearly labeled and are not real.",
   },
   {
-    q: "Where do resale prices come from?",
-    a: "Right now, you enter the estimated resale price yourself, so results are only as accurate as your estimate. Automated estimates from licensed sold-price data are planned for a future release.",
+    q: "Can I use Arbivo for free?",
+    a: "Yes. The Preview plan is free, needs no card, and includes the profit calculator, a gaming console preview and 10 saved analyses per month.",
+  },
+  {
+    q: "How do the subscription plans differ?",
+    a: "Mainly by category access and monthly analysis limits. Starter covers gaming, Pro adds electronics, and Elite unlocks every current and future category. Paid plans are not on sale yet during development — no card is required to sign up.",
+  },
+  {
+    q: "Are profits guaranteed?",
+    a: "No. Arbivo provides estimates to support your own decisions. Prices, fees and demand change, items can arrive in worse condition than described, and you are responsible for your buying and selling decisions. Arbivo is not financial advice.",
   },
   {
     q: "What is the difference between ROI and profit margin?",
     a: "ROI compares your net profit to the money you invested upfront (purchase price plus upfront costs). Profit margin compares your net profit to the sale price. A $50 profit on a $200 investment that sells for $300 is a 25% ROI and a 16.67% margin.",
-  },
-  {
-    q: "Can I use Arbivo for free?",
-    a: "Yes. The Preview plan is free and includes the profit calculator, a gaming console preview and a limited number of saved analyses each month.",
-  },
-  {
-    q: "Can I subscribe to a paid plan now?",
-    a: "Not yet. Paid plans are listed so you can see what is planned, but payments are not enabled during the current development phase. No card is required to create an account.",
-  },
-  {
-    q: "Is Arbivo financial advice?",
-    a: "No. Arbivo provides estimates to support your own decisions. Resale prices, fees and demand change, and you are responsible for your buying and selling decisions.",
   },
 ];

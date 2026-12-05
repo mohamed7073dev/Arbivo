@@ -40,7 +40,7 @@ export async function CategoryAccessList({
             <span className="flex shrink-0 gap-1.5">
               {c.availability === "planned" && (
                 <Badge variant="neutral">
-                  <Clock aria-hidden /> Coming later
+                  <Clock aria-hidden /> Coming soon
                 </Badge>
               )}
               {access === "preview" && <Badge variant="warning">Preview</Badge>}

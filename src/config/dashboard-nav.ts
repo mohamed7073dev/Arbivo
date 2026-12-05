@@ -20,17 +20,37 @@ export type NavItem = {
   soon?: boolean;
 };
 
-export const DASHBOARD_NAV: NavItem[] = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/deals", label: "Deal Finder", icon: Search, soon: true },
-  { href: "/dashboard/analyzer", label: "Product Analyzer", icon: Calculator },
-  { href: "/dashboard/watchlist", label: "Watchlist", icon: Bookmark, soon: true },
-  { href: "/dashboard/inventory", label: "Inventory", icon: Boxes, soon: true },
-  { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3, soon: true },
-  { href: "/dashboard/notifications", label: "Notifications", icon: Bell, soon: true },
-  { href: "/dashboard/subscription", label: "Subscription", icon: CreditCard },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
+/**
+ * Navigation grouped by importance (progressive disclosure): the core tools first,
+ * planned features collected under "Coming soon", account pages last.
+ */
+export const DASHBOARD_NAV_GROUPS: { label?: string; items: NavItem[] }[] = [
+  {
+    items: [
+      { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+      { href: "/dashboard/analyzer", label: "Product Analyzer", icon: Calculator },
+      { href: "/dashboard/deals", label: "Deal Finder", icon: Search, soon: true },
+    ],
+  },
+  {
+    label: "Coming soon",
+    items: [
+      { href: "/dashboard/watchlist", label: "Watchlist", icon: Bookmark, soon: true },
+      { href: "/dashboard/notifications", label: "Notifications", icon: Bell, soon: true },
+      { href: "/dashboard/inventory", label: "Inventory", icon: Boxes, soon: true },
+      { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3, soon: true },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { href: "/dashboard/subscription", label: "Subscription", icon: CreditCard },
+      { href: "/dashboard/settings", label: "Settings", icon: Settings },
+    ],
+  },
 ];
+
+export const DASHBOARD_NAV: NavItem[] = DASHBOARD_NAV_GROUPS.flatMap((g) => g.items);
 
 export const SECONDARY_NAV: NavItem[] = [
   { href: "/dashboard/help", label: "Help & Support", icon: LifeBuoy },

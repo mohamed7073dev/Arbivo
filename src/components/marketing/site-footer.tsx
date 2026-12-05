@@ -10,21 +10,28 @@ const COLUMNS = [
       { href: "/features", label: "Features" },
       { href: "/how-it-works", label: "How It Works" },
       { href: "/pricing", label: "Pricing" },
-      { href: "/faq", label: "FAQ" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { href: "/login", label: "Login" },
-      { href: "/register", label: "Create account" },
-      { href: "/forgot-password", label: "Reset password" },
+      { href: "/#demo", label: "Try the calculator" },
     ],
   },
   {
     title: "Company",
     links: [
       { href: "/contact", label: "Contact" },
+      { href: "/register", label: "Create account" },
+      { href: "/login", label: "Login" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { href: "/faq", label: "FAQ" },
+      { href: "/forgot-password", label: "Reset password" },
+      { href: "/contact", label: "Get help" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
       { href: "/privacy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms of Service" },
     ],
@@ -34,7 +41,7 @@ const COLUMNS = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 md:grid-cols-[1.6fr_repeat(4,1fr)]">
         <div className="space-y-3">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">{siteConfig.tagline}</p>
@@ -44,7 +51,7 @@ export function SiteFooter() {
             <h2 className="text-sm font-medium">{col.title}</h2>
             <ul className="mt-3 space-y-2">
               {col.links.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
                     className="text-sm text-muted-foreground transition-colors hover:text-foreground"

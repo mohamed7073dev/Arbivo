@@ -31,8 +31,8 @@ export function SiteHeader() {
           <Button asChild variant="ghost">
             <Link href="/login">Login</Link>
           </Button>
-          <Button asChild>
-            <Link href="/register">Get Started</Link>
+          <Button asChild className="rounded-full px-5">
+            <Link href="/register">Start for free</Link>
           </Button>
         </div>
         <Sheet>
@@ -62,7 +62,7 @@ export function SiteHeader() {
                 <Link href="/login">Login</Link>
               </Button>
               <Button asChild>
-                <Link href="/register">Get Started</Link>
+                <Link href="/register">Start for free</Link>
               </Button>
             </div>
           </SheetContent>

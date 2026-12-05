@@ -27,6 +27,7 @@ query. No privileged (service-role) key exists in Phase 1.
 | `src/app/auth/callback`, `auth/confirm`                       | Email-link handlers (PKCE code / token hash)                           |
 | `src/app/dashboard`                                           | Authenticated app (static shell + streamed user data)                  |
 | `src/components/ui`                                           | Design-system primitives (shadcn/ui style, Radix)                      |
+| `src/components/marketing/home`                               | Homepage sections (hero, showcase, live demo, bento, categories, …)    |
 | `src/components/{marketing,dashboard,analyzer,settings,auth}` | Feature components                                                     |
 | `src/config`                                                  | Site, plan marketing copy, navigation, marketing content               |
 | `src/lib/auth`                                                | Data Access Layer (`dal.ts`), auth Server Actions, error mapping       |

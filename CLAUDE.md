@@ -60,7 +60,16 @@ RLS), Zod v4, Vitest, Playwright, ESLint, Prettier. Deploy target: Vercel.
 
 ## Design
 
-Dark theme by default. Tokens in `src/app/globals.css` (bg #0B1220, surface #151F2E,
-accent #10B981 / hover #059669, text #F8FAFC / #94A3B8, border #263244, positive #34D399,
-negative #F87171). Inter font (self-hosted). Minimal, professional, accessible (WCAG AA contrast,
-keyboard navigation, visible focus). No excessive gradients/animations.
+Brand: carbon black, warm white and electric lime. Tokens in `src/app/globals.css` (carbon
+#0A0A0A, surface #141414, lime #C6F135 / hover #B3DD1F, warm white #F5F3EE, secondary text
+#A8A29E, border #2A2A2A, negative #F87171). Carbon is the default; wrap a section in
+`theme-light` (warm white; primary becomes carbon with lime text) or `theme-lime`, and use
+`theme-dark` for carbon previews inside them. Never put lime text on warm white (fails
+contrast). Inter font (self-hosted). Premium but approachable; accessible (WCAG AA contrast,
+keyboard navigation, visible focus); subtle motion only, respecting reduced motion.
+
+Progressive disclosure: the homepage introduces the product in order (hero → three core
+features → showcase → live demo → secondary features → categories → steps → pricing → FAQ →
+CTA). Primary features (deal discovery, price intelligence, profit analysis) get the most
+weight; secondary (watchlist, notifications, inventory, profit tracking) less; supporting
+(settings, subscription, limits) least. New dashboard users see a simple first-run screen.

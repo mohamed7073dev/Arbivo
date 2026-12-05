@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const PUBLIC_PAGES = [
-  ["/", "Find your next profitable flip."],
+  ["/", "Find the value others miss."],
   ["/features", "Features"],
   ["/how-it-works", "How It Works"],
   ["/pricing", "Pricing"],
@@ -24,9 +24,56 @@ for (const [path, heading] of PUBLIC_PAGES) {
   });
 }
 
-test("demonstration data is labeled on the home page", async ({ page }) => {
+test("example data is labeled on the home page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText(/demonstration data/i).first()).toBeVisible();
+  await expect(page.getByText("Example opportunity")).toBeVisible();
+  await expect(page.getByText(/Not a live listing/)).toBeVisible();
+});
+
+test("home page presents sections in order and labels planned features", async ({ page }) => {
+  await page.goto("/");
+  const headings = await page.getByRole("heading", { level: 2 }).allTextContents();
+  const order = [
+    "Everything you need for your next flip.",
+    "Don't just take our word for it.",
+    "More than just finding deals.",
+    "Your niche. Your advantage.",
+    "Three steps to a smarter flip.",
+    "Pick the categories you flip.",
+    "Questions, answered honestly.",
+    "Your next opportunity is out there.",
+  ];
+  const positions = order.map((h) => headings.indexOf(h));
+  expect(positions.every((p) => p >= 0)).toBe(true);
+  expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  await expect(page.getByText("Coming soon").first()).toBeVisible();
+});
+
+test("interactive profit demo recalculates with the shared calculator", async ({ page }) => {
+  await page.goto("/#demo");
+  const profit = page.getByTestId("demo-net-profit");
+  // Defaults: 420 − 55.65 fees − 18 − 310
+  await expect(profit).toContainText("$36.35");
+  await page.getByLabel("Purchase price").fill("200");
+  await expect(profit).toContainText("$146.35");
+  await expect(page.getByTestId("demo-roi")).toContainText("67.13%");
+  await page.getByLabel("Selling fee").fill("150");
+  await expect(page.getByText(/must be between 0 and 100/)).toBeVisible();
+  await page.getByRole("button", { name: "Reset example" }).click();
+  await expect(profit).toContainText("$36.35");
+  await expect(page.getByRole("link", { name: /Create a free account to save/ })).toHaveAttribute(
+    "href",
+    "/register",
+  );
+});
+
+test("FAQ is an accessible accordion", async ({ page }) => {
+  await page.goto("/faq");
+  const trigger = page.getByRole("button", { name: "Are profits guaranteed?" });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText(/Arbivo is not financial advice/)).toBeVisible();
 });
 
 test("pricing shows all four plans and no paid checkout", async ({ page }) => {
@@ -35,6 +82,10 @@ test("pricing shows all four plans and no paid checkout", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 3, name, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("button", { name: "Available at launch" }).first()).toBeDisabled();
+  const table = page.getByRole("table");
+  await expect(table).toBeHidden();
+  await page.getByText("Compare all plan features").click();
+  await expect(table).toBeVisible();
 });
 
 test("legal pages are marked as drafts", async ({ page }) => {

@@ -1,46 +1,118 @@
 @import "tailwindcss";
 
 /* -----------------------------------------------------------------------------
- * Arbivo design tokens
- * Brand palette (dark theme by default). Components use the semantic tokens
- * (bg-background, text-muted-foreground, border-border, …) rather than raw hex.
+ * Arbivo design tokens — carbon black, warm white and electric lime.
+ * Components use the semantic tokens (bg-background, text-muted-foreground, …)
+ * rather than raw hex, so a section can switch palette by adding
+ * `theme-light` (warm white) or `theme-lime` (electric lime) to a wrapper.
  * -------------------------------------------------------------------------- */
 :root {
-  --brand-bg: #0b1220;
-  --brand-surface: #151f2e;
-  --brand-accent: #10b981;
-  --brand-accent-hover: #059669;
-  --brand-text: #f8fafc;
-  --brand-text-secondary: #94a3b8;
-  --brand-border: #263244;
-  --brand-positive: #34d399;
+  --brand-carbon: #0a0a0a;
+  --brand-surface: #141414;
+  --brand-lime: #c6f135;
+  --brand-lime-hover: #b3dd1f;
+  --brand-warm-white: #f5f3ee;
+  --brand-text-secondary: #a8a29e;
+  --brand-border: #2a2a2a;
+  --brand-positive: #c6f135;
   --brand-negative: #f87171;
 
-  --background: var(--brand-bg);
-  --foreground: var(--brand-text);
+  --background: var(--brand-carbon);
+  --foreground: var(--brand-warm-white);
   --card: var(--brand-surface);
-  --card-foreground: var(--brand-text);
+  --card-foreground: var(--brand-warm-white);
   --popover: var(--brand-surface);
-  --popover-foreground: var(--brand-text);
-  --primary: var(--brand-accent);
-  --primary-hover: var(--brand-accent-hover);
-  /* Dark text on the green accent keeps WCAG AA contrast (white on #10B981 does not). */
-  --primary-foreground: var(--brand-bg);
-  --secondary: #1c2738;
-  --secondary-foreground: var(--brand-text);
-  --muted: #1a2433;
+  --popover-foreground: var(--brand-warm-white);
+  --primary: var(--brand-lime);
+  --primary-hover: var(--brand-lime-hover);
+  /* Carbon text on lime: ~15:1 contrast. */
+  --primary-foreground: var(--brand-carbon);
+  --secondary: #1c1c1c;
+  --secondary-foreground: var(--brand-warm-white);
+  --muted: #181818;
   --muted-foreground: var(--brand-text-secondary);
-  --accent: #1c2738;
-  --accent-foreground: var(--brand-text);
+  --accent: #1f1f1f;
+  --accent-foreground: var(--brand-warm-white);
   --destructive: var(--brand-negative);
-  --destructive-foreground: var(--brand-bg);
+  --destructive-foreground: var(--brand-carbon);
   --positive: var(--brand-positive);
   --negative: var(--brand-negative);
   --warning: #fbbf24;
   --border: var(--brand-border);
-  --input: var(--brand-border);
-  --ring: var(--brand-accent);
-  --radius: 0.625rem;
+  --input: #333333;
+  --ring: var(--brand-lime);
+  --radius: 0.75rem;
+}
+
+/* Warm-white sections. Lime is too light for text here, so the primary colour
+ * becomes carbon (buttons are carbon with lime text). */
+.theme-light {
+  --background: var(--brand-warm-white);
+  --foreground: var(--brand-carbon);
+  --card: #ffffff;
+  --card-foreground: var(--brand-carbon);
+  --popover: #ffffff;
+  --popover-foreground: var(--brand-carbon);
+  --primary: var(--brand-carbon);
+  --primary-hover: #262626;
+  --primary-foreground: var(--brand-lime);
+  --secondary: #ebe7de;
+  --secondary-foreground: var(--brand-carbon);
+  --muted: #eeebe4;
+  --muted-foreground: #57534e;
+  --accent: #ebe7de;
+  --accent-foreground: var(--brand-carbon);
+  --positive: #3f6212;
+  --negative: #b91c1c;
+  --warning: #92400e;
+  --border: #dedad0;
+  --input: #d6d1c5;
+  --ring: var(--brand-carbon);
+  color-scheme: light;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Electric-lime sections (used sparingly, e.g. the final call to action). */
+.theme-lime {
+  --background: var(--brand-lime);
+  --foreground: var(--brand-carbon);
+  --card: #d4f65f;
+  --card-foreground: var(--brand-carbon);
+  --primary: var(--brand-carbon);
+  --primary-hover: #262626;
+  --primary-foreground: var(--brand-lime);
+  --muted-foreground: #2f3a0c;
+  --border: #a6cc1c;
+  --ring: var(--brand-carbon);
+  color-scheme: light;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Carbon sections nested inside a light/lime wrapper (e.g. product previews). */
+.theme-dark {
+  --background: var(--brand-carbon);
+  --foreground: var(--brand-warm-white);
+  --card: var(--brand-surface);
+  --card-foreground: var(--brand-warm-white);
+  --primary: var(--brand-lime);
+  --primary-hover: var(--brand-lime-hover);
+  --primary-foreground: var(--brand-carbon);
+  --secondary: #1c1c1c;
+  --secondary-foreground: var(--brand-warm-white);
+  --muted: #181818;
+  --muted-foreground: var(--brand-text-secondary);
+  --accent: #1f1f1f;
+  --accent-foreground: var(--brand-warm-white);
+  --positive: var(--brand-positive);
+  --negative: var(--brand-negative);
+  --warning: #fbbf24;
+  --border: var(--brand-border);
+  --input: #333333;
+  --ring: var(--brand-lime);
+  color-scheme: dark;
+  color: var(--foreground);
 }
 
 @theme inline {
@@ -111,4 +183,29 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Scroll reveal (see components/marketing/reveal.tsx). Content is visible by
+ * default; JavaScript only hides elements that are still below the fold. */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+[data-reveal] {
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes arbivo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@utility animate-float {
+  animation: arbivo-float 6s ease-in-out infinite;
 }

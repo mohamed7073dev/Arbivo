@@ -31,6 +31,7 @@ Legend: ✅ done · 🟡 needs founder action · ⏳ later phase
 - [x] Console catalog (17 families), profit calculator with tests, saved analyses
 - [x] Subscription page (no payments; no self-upgrade)
 - [x] Unit, database and E2E tests; responsive checks
+- [x] Homepage experience & brand refresh: lime/carbon/warm-white, progressive-disclosure homepage, live profit demo, first-run dashboard
 - [ ] 🟡 Create Supabase `arbivo-dev`, run migrations, configure auth URLs/emails (SETUP.md §1)
 - [ ] 🟡 Import repository into Vercel, set env vars, verify a preview deployment (SETUP.md §3)
 - [ ] 🟡 Review and merge the Phase 1 pull request
