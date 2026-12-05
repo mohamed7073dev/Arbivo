@@ -5,6 +5,7 @@ import {
   Boxes,
   Calculator,
   CreditCard,
+  Globe,
   LayoutDashboard,
   LifeBuoy,
   Search,
@@ -55,6 +56,9 @@ export const DASHBOARD_NAV: NavItem[] = DASHBOARD_NAV_GROUPS.flatMap((g) => g.it
 export const SECONDARY_NAV: NavItem[] = [
   { href: "/dashboard/help", label: "Help & Support", icon: LifeBuoy },
 ];
+
+/** Way back to the public website; signed-in visitors there get a "Dashboard" button. */
+export const WEBSITE_LINK: NavItem = { href: "/", label: "Arbivo website", icon: Globe };
 
 const TITLES: Record<string, string> = {
   "/dashboard/analyzer/saved": "Saved Analyses",

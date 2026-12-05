@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { MenuIcon } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { HeaderAuthActions, SignedOutActions } from "@/components/marketing/header-actions";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const NAV = [
@@ -28,12 +30,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="ghost">
-            <Link href="/login">Login</Link>
-          </Button>
-          <Button asChild className="rounded-full px-5">
-            <Link href="/register">Start for free</Link>
-          </Button>
+          <Suspense fallback={<SignedOutActions layout="desktop" />}>
+            <HeaderAuthActions layout="desktop" />
+          </Suspense>
         </div>
         <Sheet>
           <SheetTrigger asChild>
@@ -58,12 +57,9 @@ export function SiteHeader() {
               ))}
             </nav>
             <div className="mt-auto grid gap-2 border-t border-border p-4">
-              <Button asChild variant="secondary">
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/register">Start for free</Link>
-              </Button>
+              <Suspense fallback={<SignedOutActions layout="mobile" />}>
+                <HeaderAuthActions layout="mobile" />
+              </Suspense>
             </div>
           </SheetContent>
         </Sheet>

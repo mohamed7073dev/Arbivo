@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { CreditCard, LifeBuoy, LogOut, Settings } from "lucide-react";
+import { CreditCard, Globe, LifeBuoy, LogOut, Settings } from "lucide-react";
 import { signOut } from "@/lib/auth/actions";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -68,6 +68,11 @@ export function UserMenu({
           <DropdownMenuItem asChild>
             <Link href="/dashboard/help">
               <LifeBuoy /> Help & support
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/">
+              <Globe /> Arbivo website
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />

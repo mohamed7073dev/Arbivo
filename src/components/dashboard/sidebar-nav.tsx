@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   DASHBOARD_NAV_GROUPS,
   SECONDARY_NAV,
+  WEBSITE_LINK,
   isActivePath,
   type NavItem,
 } from "@/config/dashboard-nav";
@@ -75,6 +76,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             <NavLink item={item} onNavigate={onNavigate} />
           </li>
         ))}
+        <li>
+          <NavLink item={WEBSITE_LINK} onNavigate={onNavigate} />
+        </li>
       </ul>
     </nav>
   );
