@@ -15,6 +15,11 @@
   checklist (stats appear after the first saved analysis); sidebar grouped into core tools,
   "Coming soon" and account; info pop-overs explain ROI, margin, break-even and max buy price.
 
+### Fixed
+
+- The production build no longer fails when Supabase is connected but the migrations have not
+  been run yet (catalog reads now fall back to empty lists, cached for minutes).
+
 ### Added
 
 - Sign-up-free interactive profit demo on the homepage, using the same validation and

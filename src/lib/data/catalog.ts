@@ -34,7 +34,6 @@ export async function getPublicPlans(): Promise<{
   source: "database" | "fallback";
 }> {
   "use cache";
-  cacheLife("hours");
   cacheTag("plans");
 
   const supabase = createPublicClient();
@@ -45,8 +44,14 @@ export async function getPublicPlans(): Promise<{
         "id, slug, name, description, monthly_price_cents, currency, monthly_analysis_limit, features, sort_order",
       )
       .order("sort_order");
-    if (!error && data && data.length > 0) return { plans: data, source: "database" };
+    if (!error && data && data.length > 0) {
+      cacheLife("hours");
+      return { plans: data, source: "database" };
+    }
   }
+  // Not configured or not migrated yet: show launch defaults, re-check soon.
+  if (supabase) cacheLife("minutes");
+  else cacheLife("hours");
   return {
     source: "fallback",
     plans: PLAN_MARKETING.map((p, i) => ({
@@ -63,33 +68,52 @@ export async function getPublicPlans(): Promise<{
   };
 }
 
+/*
+ * Reference data must not break the build or the page when the database is unreachable
+ * or not migrated yet (e.g. a freshly connected Supabase project): on failure we return
+ * an empty list and cache it only briefly, so it recovers on its own.
+ */
 export async function getCategories(): Promise<Category[]> {
   "use cache";
-  cacheLife("hours");
   cacheTag("categories");
 
   const supabase = createPublicClient();
-  if (!supabase) return [];
+  if (!supabase) {
+    cacheLife("hours");
+    return [];
+  }
   const { data, error } = await supabase
     .from("categories")
     .select("id, slug, name, description, parent_category_id, availability, sort_order")
     .order("sort_order");
-  if (error) throw new Error("Could not load categories.");
+  if (error) {
+    console.error("Could not load categories:", error.message);
+    cacheLife("minutes");
+    return [];
+  }
+  cacheLife("hours");
   return data;
 }
 
 export async function getProducts(): Promise<Product[]> {
   "use cache";
-  cacheLife("hours");
   cacheTag("products");
 
   const supabase = createPublicClient();
-  if (!supabase) return [];
+  if (!supabase) {
+    cacheLife("hours");
+    return [];
+  }
   const { data, error } = await supabase
     .from("products")
     .select("id, category_id, slug, brand, name, release_year, sort_order")
     .order("sort_order");
-  if (error) throw new Error("Could not load products.");
+  if (error) {
+    console.error("Could not load products:", error.message);
+    cacheLife("minutes");
+    return [];
+  }
+  cacheLife("hours");
   return data;
 }
 
