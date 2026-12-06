@@ -189,7 +189,7 @@ export function ProfitDemo() {
             </Link>
           </Button>
           <p className="mt-3 text-xs text-muted-foreground">
-            Estimates only. The resale price is yours to enter — it is not a market valuation.
+            Estimates only. The resale price is yours to enter, not a market valuation.
           </p>
         </div>
       </div>

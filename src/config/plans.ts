@@ -136,6 +136,14 @@ export const PLAN_MARKETING: PlanMarketing[] = [
   },
 ];
 
+/** Category labels on the plan cards that are live today. "Everything in …" rows are roll-ups. */
+const LIVE_CATEGORY_LABELS = new Set(["Gaming consoles", "Gaming consoles (preview)"]);
+
+/** True when a plan-card category label names a category that is not available yet. */
+export function isPlannedCategoryLabel(label: string): boolean {
+  return !LIVE_CATEGORY_LABELS.has(label) && !label.startsWith("Everything in");
+}
+
 export function getPlanMarketing(slug: string): PlanMarketing | undefined {
   return PLAN_MARKETING.find((p) => p.slug === slug);
 }

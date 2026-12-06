@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { Check, ChevronDown, Clock, Minus } from "lucide-react";
-import { CATEGORY_ACCESS_MATRIX, getPlanMarketing, type PlanSlug } from "@/config/plans";
+import {
+  CATEGORY_ACCESS_MATRIX,
+  getPlanMarketing,
+  isPlannedCategoryLabel,
+  type PlanSlug,
+} from "@/config/plans";
 import { FEATURES, isFeatureKey } from "@/lib/entitlements/features";
 import { getPublicPlans, type PublicPlan } from "@/lib/data/catalog";
 import { formatCents } from "@/lib/money";
@@ -37,7 +42,7 @@ export async function PricingTable() {
       <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground">
         <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
         Items marked “Soon” are planned and not available yet. Paid plans are not on sale during
-        development — no card required.
+        development. No card required.
       </p>
     </div>
   );
@@ -80,7 +85,9 @@ function PlanCard({ plan }: { plan: PublicPlan }) {
           {copy?.categories.map((c) => (
             <li key={c} className="flex gap-2">
               <Check className="mt-0.5 size-3.5 shrink-0 text-foreground" aria-hidden />
-              {c}
+              <span>
+                {c} {isPlannedCategoryLabel(c) && <SoonTag />}
+              </span>
             </li>
           ))}
         </ul>

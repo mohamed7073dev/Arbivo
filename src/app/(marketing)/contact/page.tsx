@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Contact", description: "Contact the 
 export default function ContactPage() {
   return (
     <>
-      <PageIntro title="Contact" description="Questions, feedback or partnership enquiries." />
+      <PageIntro title="Contact" description="Questions, feedback or partnership inquiries." />
       <Section title="Get in touch">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-6">

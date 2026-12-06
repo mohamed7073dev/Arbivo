@@ -71,7 +71,7 @@ export const FEATURE_CARDS: {
   {
     icon: Boxes,
     title: "Inventory & profit tracking",
-    description: "Track what you bought, what you sold and what you actually earned.",
+    description: "Track what you bought, what you sold and what you earned.",
     status: "planned",
   },
   {
@@ -104,7 +104,7 @@ export const HOW_IT_WORKS = [
   {
     title: "Find a potential deal",
     description:
-      "Spot an item you could buy — today on your own, and later through Arbivo's Deal Finder using authorized marketplace data.",
+      "Spot an item you could buy. Today on your own, and later through Arbivo's Deal Finder using authorized marketplace data.",
   },
   {
     title: "Identify the product",
@@ -145,7 +145,7 @@ export const CORE_FEATURES: {
   {
     icon: LineChart,
     title: "Price Intelligence",
-    description: "See what an item is really worth, backed by sold-price history.",
+    description: "See what an item is worth, backed by sold-price history.",
     status: "planned",
   },
   {
@@ -178,7 +178,7 @@ export const CATEGORY_SHOWCASE: {
   {
     icon: Gamepad2,
     name: "Gaming consoles",
-    description: "PlayStation, Xbox, Nintendo Switch and Steam Deck — 17 console families.",
+    description: "PlayStation, Xbox, Nintendo Switch and Steam Deck: 17 console families.",
     tier: "Preview (limited) · Starter and up",
     status: "available",
   },
@@ -230,7 +230,7 @@ export const HOME_STEPS = [
   {
     title: "Discover",
     description:
-      "Spot an item worth a closer look — on your own today, with Arbivo's deal discovery soon.",
+      "Spot an item worth a closer look. On your own today, with Arbivo's deal discovery soon.",
   },
   {
     title: "Analyze",
@@ -249,15 +249,15 @@ export const FAQ = [
   },
   {
     q: "Which product categories are supported?",
-    a: "Gaming consoles are supported today: 17 console families across PlayStation, Xbox, Nintendo Switch and Steam Deck. Smartphones, computer components, laptops, power tools, cameras, collectibles and more are planned, and are clearly marked as coming soon.",
+    a: "Gaming consoles are supported today: 17 console families across PlayStation, Xbox, Nintendo Switch and Steam Deck. Smartphones, computer components, laptops, power tools, cameras, collectibles and more are planned, and are marked as coming soon.",
   },
   {
     q: "How accurate are the resale prices?",
-    a: "Today you enter the expected resale price yourself, so results are only as accurate as your estimate. The fee and profit maths is exact. Automated estimates from licensed sold-price data are planned; when they arrive they will show a confidence level, because no estimate is perfect.",
+    a: "Today you enter the expected resale price yourself, so results are only as accurate as your estimate. The fee and profit math is exact. Automated estimates from licensed sold-price data are planned; when they arrive they will show a confidence level, because no estimate is perfect.",
   },
   {
     q: "Does Arbivo show live marketplace listings?",
-    a: "Not yet. Deal discovery is in development. Arbivo will only use marketplace data from sources whose access permissions and commercial usage rights have been reviewed. Example listings on this site are clearly labeled and are not real.",
+    a: "Not yet. Deal discovery is in development. Arbivo will only use marketplace data from sources whose access permissions and commercial usage rights have been reviewed. Example listings on this site are labeled and are not real.",
   },
   {
     q: "Can I use Arbivo for free?",
@@ -265,7 +265,7 @@ export const FAQ = [
   },
   {
     q: "How do the subscription plans differ?",
-    a: "Mainly by category access and monthly analysis limits. Starter covers gaming, Pro adds electronics, and Elite unlocks every current and future category. Paid plans are not on sale yet during development — no card is required to sign up.",
+    a: "Mainly by category access and monthly analysis limits. Starter covers gaming, Pro adds electronics, and Elite unlocks every current and future category. Paid plans are not on sale yet during development, and no card is required to sign up.",
   },
   {
     q: "Are profits guaranteed?",

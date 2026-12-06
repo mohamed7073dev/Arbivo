@@ -39,7 +39,7 @@ export function FeatureShowcase() {
         <ShowcaseRow
           step="02"
           kicker="Understand"
-          title="Know what it's really worth."
+          title="Know what it's worth."
           description="Resale estimates built on sold-price history, with a range and a confidence level instead of a single guess."
           status="planned"
           visual={<PriceIntel />}
@@ -49,7 +49,7 @@ export function FeatureShowcase() {
           step="03"
           kicker="Analyze"
           title="Know your profit before you buy."
-          description="Fees, shipping, repairs and travel come off the top, so you see the money you actually keep — and the most you should pay."
+          description="Fees, shipping, repairs and travel come off the top, so you see the money you keep and the most you should pay."
           status="available"
           visual={<ProfitBreakdown />}
         />
@@ -116,14 +116,14 @@ function DiscoverFeed() {
           <SlidersHorizontal className="size-3.5" aria-hidden />
         </div>
       </div>
-      <ul className="mt-3 grid gap-2">
+      <ul className="mt-3 grid min-w-0 gap-2">
         {FEED.map((item, i) => {
           const good = item.result.netProfitCents > 2_000;
           return (
             <li
               key={item.name}
               className={cn(
-                "flex items-center gap-3 rounded-xl border border-border p-3",
+                "flex min-w-0 items-center gap-3 rounded-xl border border-border p-3",
                 i === 0 && "border-primary/50 bg-primary/5",
               )}
             >
@@ -141,7 +141,7 @@ function DiscoverFeed() {
               </div>
               <span
                 className={cn(
-                  "rounded-full px-2.5 py-1 text-xs font-semibold tabular",
+                  "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold tabular",
                   good ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
                 )}
               >

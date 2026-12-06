@@ -55,3 +55,12 @@
 ## Reporting
 
 Report security issues privately to the founder; don't open public issues.
+
+## Marketplace data sources
+
+Official APIs come first (eBay Browse API; sold-price providers once approved). Scraping is
+limited to public, logged-out pages that the site's `robots.txt` permits, fetched at a low
+rate with an honest user agent identifying Arbivo. Each source has a kill switch and turns
+itself off if the site blocks us. We never use logged-in sessions, fake accounts, proxy
+rotation to evade blocks, or CAPTCHA solving. API keys for data providers are server-only
+environment variables and never reach the browser.

@@ -25,7 +25,7 @@ export default function HomePage() {
 
       <Band
         id="demo"
-        eyebrow="Try it now — no account needed"
+        eyebrow="Try it now · No account needed"
         title="Don't just take our word for it."
         description="Run the numbers on a console you're considering. This is the same calculator inside Arbivo."
       >

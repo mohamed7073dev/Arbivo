@@ -13,7 +13,7 @@ export default function HowItWorksPage() {
     <>
       <PageIntro
         title="How It Works"
-        description="From spotting an item to knowing exactly what you'll earn."
+        description="From spotting an item to knowing what you'll earn."
       />
       <Section title="The resale discovery process">
         <HowItWorksSteps />

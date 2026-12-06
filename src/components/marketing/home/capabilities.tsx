@@ -52,7 +52,7 @@ export function Capabilities() {
           <Tile
             icon={TrendingUp}
             title="Profit tracking"
-            description="See what you actually earned after every sale."
+            description="See what you earned after every sale."
           />
           <Tile
             className="md:col-span-2"

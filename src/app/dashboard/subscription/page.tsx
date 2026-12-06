@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { getPlanMarketing } from "@/config/plans";
+import { getPlanMarketing, isPlannedCategoryLabel } from "@/config/plans";
 import { getPublicPlans } from "@/lib/data/catalog";
 import { FEATURES, isFeatureKey } from "@/lib/entitlements/features";
 import { remainingAnalyses, usagePercent } from "@/lib/entitlements/rules";
@@ -148,7 +148,10 @@ async function PlanComparison() {
             </p>
             <ul className="mt-4 grid gap-1.5 text-sm text-muted-foreground">
               {copy?.categories.map((c) => (
-                <li key={c}>• {c}</li>
+                <li key={c}>
+                  • {c}
+                  {isPlannedCategoryLabel(c) && " (soon)"}
+                </li>
               ))}
             </ul>
             <div className="mt-auto pt-5">

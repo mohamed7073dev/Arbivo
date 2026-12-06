@@ -9,9 +9,8 @@ export function LegalDraftNotice() {
     >
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
       <p>
-        <strong>Draft placeholder — not legally binding.</strong> This document has not been
-        reviewed by a lawyer and must be replaced with reviewed terms before Arbivo&apos;s public
-        launch.
+        <strong>Draft placeholder, not legally binding.</strong> This document has not been reviewed
+        by a lawyer and must be replaced with reviewed terms before Arbivo&apos;s public launch.
       </p>
     </div>
   );

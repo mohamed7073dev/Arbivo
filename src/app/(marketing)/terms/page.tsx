@@ -9,7 +9,7 @@ export default function TermsPage() {
     <>
       <PageIntro
         title="Terms of Service"
-        description="Draft placeholder — to be reviewed before launch."
+        description="Draft placeholder, to be reviewed before launch."
       />
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 text-sm leading-relaxed text-muted-foreground sm:px-6">
         <LegalDraftNotice />

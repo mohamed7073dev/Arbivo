@@ -37,8 +37,12 @@ RLS), Zod v4, Vitest, Playwright, ESLint, Prettier. Deploy target: Vercel.
 - Money is integer cents (`*_cents` BIGINT). Use `src/lib/money.ts`; never floats for money.
 - Never commit secrets. Only `NEXT_PUBLIC_*` values may reach the browser. No service-role key
   in Phase 1.
-- No scraping, CAPTCHA bypassing or unauthorized marketplace access. No fabricated listings,
-  prices, testimonials or customer counts. Demo data must be visibly labeled.
+- Marketplace data: prefer official APIs (e.g. eBay). Scraping is allowed only for public,
+  logged-out pages that the site's `robots.txt` permits, at a low rate, with an honest bot
+  user agent, and with a per-source kill switch. Never: logged-in scraping, fake accounts,
+  proxy rotation to dodge blocks, CAPTCHA bypassing, or ignoring a block. If a source blocks
+  us, disable it. No fabricated listings, prices, testimonials or customer counts. Demo data
+  must be visibly labeled.
 - Do not advertise planned features as available — use the `available` / `planned` status.
 - No paid services, Stripe, or paid APIs without the founder's approval.
 - Database changes = new timestamped file in `supabase/migrations/` (never edit an applied one)

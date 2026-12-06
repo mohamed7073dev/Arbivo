@@ -9,7 +9,7 @@ export default function PrivacyPage() {
     <>
       <PageIntro
         title="Privacy Policy"
-        description="Draft placeholder — to be reviewed before launch."
+        description="Draft placeholder, to be reviewed before launch."
       />
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 text-sm leading-relaxed text-muted-foreground sm:px-6">
         <LegalDraftNotice />
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           </li>
           <li>Cookies used to keep you signed in.</li>
           <li>
-            Third-party processors (hosting, authentication, and — in future — payments and email).
+            Third-party processors (hosting, authentication, and in future payments and email).
           </li>
           <li>Data retention, account deletion and your rights.</li>
           <li>How to contact us about privacy.</li>
