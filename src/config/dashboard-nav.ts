@@ -30,7 +30,7 @@ export const DASHBOARD_NAV_GROUPS: { label?: string; items: NavItem[] }[] = [
     items: [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
       { href: "/dashboard/analyzer", label: "Product Analyzer", icon: Calculator },
-      { href: "/dashboard/deals", label: "Deal Finder", icon: Search, soon: true },
+      { href: "/dashboard/deals", label: "Deal Finder", icon: Search },
     ],
   },
   {

@@ -104,9 +104,30 @@ later switch to billing-period windows (`subscriptions.current_period_start`).
 "Potential profit" sums positive estimated profits across saved analyses (bounded to 5,000
 rows). Move this into a SQL aggregate when users have more analyses.
 
+### Marketplace sources (Deal Finder)
+
+`/dashboard/deals` shows live OfferUp console listings. `src/lib/sources/offerup/` fetches
+one public topic page (`/c/video-games-and-consoles/<console>/in/<city>`) per request, the
+same pages OfferUp lists in its sitemap for crawlers; `robots.txt` blocks bots from its
+keyword search, so we never use it. `cities.ts` is generated from that sitemap (648 cities and
+the console pages each one has).
+
+- **Caching:** `"use cache: remote"` shares each city + console page across all instances.
+  Pages refresh about every 30 minutes; a block or error backs off for an hour.
+- **Matching:** `src/lib/sources/matching.ts` maps titles to catalog product slugs and drops
+  financing spam, accessories, repair ads and implausible prices. Ambiguous titles stay
+  unmatched rather than guessed.
+- **Deal signal:** `src/lib/sources/deals.ts` compares each console with the median asking
+  price of the same model on the same page (needs 3+ listings). These are asking prices, not
+  sold prices, and the UI says so. Sold-price data (eBay Marketplace Insights or PriceCharting)
+  replaces this later.
+- **Kill switch:** `OFFERUP_SOURCE_ENABLED=false` stops all requests.
+- Nothing is stored in the database yet. "Analyze" opens the Product Analyzer prefilled with
+  the product, asking price, title and listing link.
+
 ## Future architecture (not built yet)
 
-- **Deal Finder (Phase 3):** scheduled ingestion jobs → `marketplace_listings`, matched to
+- **Deal Finder ingestion (Phase 3):** eBay Browse API alongside OfferUp, then scheduled ingestion jobs → `marketplace_listings`, matched to
   `products`, scored against `price_history`; read through a server-side, entitlement-checked
   query layer with pagination. Only authorized data sources.
 - **Billing (Phase 4):** Stripe Checkout + Customer Portal. A Route Handler verifies webhook

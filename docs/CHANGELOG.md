@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased] — Live Deal Finder (2026-12-05)
+
+### Added
+
+- The Deal Finder shows live OfferUp console listings for 648 cities, filtered by console,
+  with spam, accessories and repair ads removed and each listing compared with the typical
+  asking price of the same model nearby.
+- "Analyze" on a listing opens the Product Analyzer prefilled with the product, price, title
+  and listing link.
+- Project rules now allow polite scraping of public, robots.txt-permitted pages (see
+  `docs/SECURITY.md`).
+
 ## [Unreleased] — Homepage experience & brand refresh (2026-12-05)
 
 ### Changed

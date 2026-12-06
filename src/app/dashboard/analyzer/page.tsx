@@ -9,11 +9,11 @@ import { getPreferences } from "@/lib/data/account";
 import { getCategories, getProducts, leafCategories } from "@/lib/data/catalog";
 import { categoryAccess, remainingAnalyses } from "@/lib/entitlements/rules";
 import { getMyEntitlements } from "@/lib/entitlements/service";
-import { centsToDecimalString } from "@/lib/money";
+import { centsToDecimalString, parseMoneyToCents } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Product Analyzer" };
 
-export default function AnalyzerPage() {
+export default function AnalyzerPage({ searchParams }: PageProps<"/dashboard/analyzer">) {
   return (
     <>
       <PageHeader
@@ -35,19 +35,37 @@ export default function AnalyzerPage() {
           </div>
         }
       >
-        <AnalyzerContent />
+        <AnalyzerContent searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function AnalyzerContent() {
-  const [entitlements, preferences, categories, products] = await Promise.all([
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+async function AnalyzerContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/dashboard/analyzer">["searchParams"];
+}) {
+  const [entitlements, preferences, categories, products, params] = await Promise.all([
     getMyEntitlements(),
     getPreferences(),
     getCategories(),
     getProducts(),
+    searchParams,
   ]);
+
+  // Optional prefill from a Deal Finder listing (?product=<slug>&price=<decimal>&title=&source=).
+  const priceCents = parseMoneyToCents(first(params.price) ?? "");
+  const source = safeListingUrl(first(params.source));
+  const title = first(params.title)?.slice(0, 160);
+  const initial = {
+    productId: products.find((p) => p.slug === first(params.product))?.id,
+    purchasePrice: priceCents !== null ? centsToDecimalString(priceCents) : undefined,
+    title,
+    notes: source ? `Listing: ${source}` : undefined,
+  };
 
   const calculatorCategories = leafCategories(categories).map((c) => ({
     id: c.id,
@@ -71,6 +89,22 @@ async function AnalyzerContent() {
       }}
       remaining={remainingAnalyses(entitlements)}
       limit={entitlements.usage.analyses_limit}
+      initial={initial}
     />
   );
+}
+
+/** Only OfferUp listing links are accepted as a prefilled note. */
+function safeListingUrl(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      url.hostname === "offerup.com" &&
+      url.pathname.startsWith("/item/detail/")
+      ? url.toString()
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }

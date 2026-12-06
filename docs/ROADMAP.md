@@ -38,6 +38,10 @@ Legend: ✅ done · 🟡 needs founder action · ⏳ later phase
 
 ## Phase 2: Resale pricing engine ⏳
 
+- [x] Live OfferUp console listings in the Deal Finder, matched to the catalog
+- [ ] eBay Browse API (waiting on developer account approval)
+- [ ] Sold-price data: apply for eBay Marketplace Insights, decide on PriceCharting
+
 Research authorized pricing providers and their commercial terms, compare API pricing,
 historical sold-price data, product matching, price caching, condition-adjusted pricing,
 confidence estimates.

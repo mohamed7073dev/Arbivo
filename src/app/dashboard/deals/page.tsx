@@ -1,204 +1,269 @@
 import type { Metadata } from "next";
-import { Bookmark, Clock, ExternalLink, Filter, MapPin, ShieldCheck } from "lucide-react";
-import { PageHeader } from "@/components/dashboard/page-parts";
-import { DemoLabel } from "@/components/marketing/section";
+import { Suspense } from "react";
+import { AlertTriangle, PackageSearch, Radio } from "lucide-react";
+import { DealFilters } from "@/components/deals/deal-filters";
+import { ListingCard } from "@/components/deals/listing-card";
+import { RelativeTime } from "@/components/deals/relative-time";
+import { EmptyState, PageHeader, PanelSkeleton } from "@/components/dashboard/page-parts";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input, NativeSelect } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { calculateProfit } from "@/lib/calculator/profit";
-import { formatCents, formatPercent } from "@/lib/money";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getProducts } from "@/lib/data/catalog";
+import { formatCents } from "@/lib/money";
+import { buildDeals, isDealSort, MIN_SAMPLE, type DealListing } from "@/lib/sources/deals";
+import { getOfferUpListings } from "@/lib/sources/offerup";
+import {
+  DEFAULT_CITY,
+  DEFAULT_TOPIC,
+  getOfferUpCity,
+  isOfferUpTopic,
+  listOfferUpCities,
+  topicLabel,
+} from "@/lib/sources/offerup/topics";
 
 export const metadata: Metadata = { title: "Deal Finder" };
 
-/**
- * DEMONSTRATION ONLY. These cards illustrate the future layout. They are fictional,
- * are not real listings, and link nowhere. No marketplace data is collected.
- */
-const DEMO_LISTINGS = [
-  {
-    title: "PlayStation 5 Slim (disc) with controller",
-    marketplace: "Example Marketplace A",
-    ask: 32_000,
-    est: 40_000,
-    condition: "Used — good",
-    location: "Sample City, ST",
-    posted: "2 hours ago",
-    freshness: "Updated 15 min ago",
-    confidence: "Medium",
-  },
-  {
-    title: "Nintendo Switch OLED — white",
-    marketplace: "Example Marketplace B",
-    ask: 20_500,
-    est: 26_500,
-    condition: "Used — like new",
-    location: "Sample Town, ST",
-    posted: "5 hours ago",
-    freshness: "Updated 1 hr ago",
-    confidence: "High",
-  },
-  {
-    title: "Steam Deck 512GB",
-    marketplace: "Example Marketplace A",
-    ask: 29_000,
-    est: 31_000,
-    condition: "Used — fair",
-    location: "Example Village, ST",
-    posted: "1 day ago",
-    freshness: "Updated 3 hr ago",
-    confidence: "Low",
-  },
-];
+type SearchParams = PageProps<"/dashboard/deals">["searchParams"];
 
-export default function DealFinderPage() {
+export default function DealFinderPage({ searchParams }: PageProps<"/dashboard/deals">) {
   return (
     <>
       <PageHeader
         title="Deal Finder"
-        description="Discover potentially profitable listings from authorized marketplace sources."
+        description="Live console listings near you, compared with what the same model is listed for nearby."
         actions={
-          <Badge variant="neutral">
-            <Clock aria-hidden /> Coming in Phase 3
+          <Badge variant="positive">
+            <Radio aria-hidden /> Live · OfferUp
           </Badge>
         }
       />
-      <Alert variant="warning" className="mb-6">
-        <ShieldCheck aria-hidden />
-        <div>
-          <p className="font-medium">Preview of an upcoming feature</p>
-          <p className="mt-1 text-muted-foreground">
-            The Deal Finder is not live yet. The listings below are fictional demonstration data,
-            not real offers. Arbivo will only show listings from marketplace sources whose access
-            permissions and commercial usage rights have been reviewed.
-          </p>
-        </div>
-      </Alert>
-
-      <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
-        <Card className="h-fit">
-          <CardContent className="grid gap-4 pt-5">
-            <p className="flex items-center gap-2 text-sm font-medium">
-              <Filter className="size-4" aria-hidden /> Filters
-              <span className="ml-auto text-xs font-normal text-muted-foreground">
-                Disabled in preview
-              </span>
-            </p>
-            <fieldset disabled className="grid gap-4 opacity-70">
-              <div className="grid gap-2">
-                <Label htmlFor="f-category">Category</Label>
-                <NativeSelect id="f-category">
-                  <option>Gaming consoles</option>
-                </NativeSelect>
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="f-profit">Minimum profit</Label>
-                <Input id="f-profit" placeholder="$25" />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="f-roi">Minimum ROI</Label>
-                <Input id="f-roi" placeholder="15%" />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="f-distance">Distance</Label>
-                <NativeSelect id="f-distance">
-                  <option>Within 25 miles</option>
-                </NativeSelect>
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="f-fresh">Listing age</Label>
-                <NativeSelect id="f-fresh">
-                  <option>Last 24 hours</option>
-                </NativeSelect>
-              </div>
-            </fieldset>
-          </CardContent>
-        </Card>
-
-        <div className="grid gap-4">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Example results</p>
-            <DemoLabel>Demonstration data — not real listings</DemoLabel>
-          </div>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {DEMO_LISTINGS.map((l) => {
-              const r = calculateProfit({
-                purchasePriceCents: l.ask,
-                resalePriceCents: l.est,
-                sellingFeePercent: 13.25,
-                fixedFeesCents: 30,
-                shippingCents: 1_200,
-                repairCents: 0,
-                transportCents: 0,
-                otherCents: 0,
-                desiredProfitCents: 0,
-              });
-              const tone = r.isProfitable ? "text-positive" : "text-negative";
-              return (
-                <li
-                  key={l.title}
-                  className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
-                >
-                  <div className="relative grid aspect-[16/9] place-items-center border-b border-border bg-muted/50 text-xs text-muted-foreground">
-                    Product image
-                    <span className="absolute top-2 left-2">
-                      <DemoLabel>Demo</DemoLabel>
-                    </span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <p className="text-xs text-muted-foreground">{l.marketplace}</p>
-                    <h3 className="mt-1 text-sm leading-snug font-medium">{l.title}</h3>
-                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-                      <div>
-                        <dt className="text-muted-foreground">Asking</dt>
-                        <dd className="font-medium tabular">{formatCents(l.ask)}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Est. resale</dt>
-                        <dd className="font-medium tabular">{formatCents(l.est)}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Est. net profit</dt>
-                        <dd className={`font-medium tabular ${tone}`}>
-                          {formatCents(r.netProfitCents)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">ROI</dt>
-                        <dd className={`font-medium tabular ${tone}`}>
-                          {formatPercent(r.roiPercent)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Condition</dt>
-                        <dd>{l.condition}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Confidence</dt>
-                        <dd>{l.confidence}</dd>
-                      </div>
-                    </dl>
-                    <p className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin className="size-3" aria-hidden /> {l.location} · {l.posted}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{l.freshness}</p>
-                    <div className="mt-4 grid grid-cols-2 gap-2">
-                      <Button variant="secondary" size="sm" disabled>
-                        <Bookmark /> Save
-                      </Button>
-                      <Button variant="secondary" size="sm" disabled>
-                        <ExternalLink /> View listing
-                      </Button>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
+      <Suspense fallback={<DealsSkeleton />}>
+        <Deals searchParams={searchParams} />
+      </Suspense>
     </>
+  );
+}
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+async function Deals({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const requestedCity = getOfferUpCity(first(params.city));
+  const city = requestedCity ?? getOfferUpCity(DEFAULT_CITY)!;
+  const requestedTopic = first(params.console);
+  const topic =
+    isOfferUpTopic(requestedTopic) && city.topics.includes(requestedTopic)
+      ? requestedTopic
+      : city.topics.includes(DEFAULT_TOPIC)
+        ? DEFAULT_TOPIC
+        : city.topics[0]!;
+  const sortParam = first(params.sort);
+  const sort = isDealSort(sortParam) ? sortParam : "deals";
+
+  const [result, products] = await Promise.all([
+    getOfferUpListings(city.slug, topic),
+    getProducts(),
+  ]);
+  const nameBySlug = new Map(products.map((p) => [p.slug, p.name]));
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+      <DealFilters
+        cities={listOfferUpCities()}
+        city={city.slug}
+        topic={topic}
+        availableTopics={city.topics}
+        sort={sort}
+        cityFromUrl={Boolean(requestedCity)}
+      />
+
+      {result.status === "ok" ? (
+        <Results
+          listings={result}
+          nameBySlug={nameBySlug}
+          sort={sort}
+          cityName={city.name}
+          topicName={topicLabel(topic)}
+        />
+      ) : (
+        <Alert variant={result.status === "disabled" ? "info" : "warning"}>
+          <AlertTriangle aria-hidden />
+          <div>
+            <p className="font-medium">
+              {result.status === "disabled"
+                ? "The OfferUp source is switched off."
+                : result.status === "blocked"
+                  ? "OfferUp is not accepting our requests right now."
+                  : "Listings could not be loaded."}
+            </p>
+            <p className="mt-1 text-muted-foreground">
+              {result.status === "disabled"
+                ? "An administrator turned off live OfferUp listings. Nothing is being fetched."
+                : result.status === "blocked"
+                  ? `OfferUp answered with HTTP ${result.httpStatus}. Arbivo backs off for an hour instead of retrying.`
+                  : `${result.message} Try again later.`}
+            </p>
+          </div>
+        </Alert>
+      )}
+    </div>
+  );
+}
+
+function Results({
+  listings: result,
+  nameBySlug,
+  sort,
+  cityName,
+  topicName,
+}: {
+  listings: Extract<Awaited<ReturnType<typeof getOfferUpListings>>, { status: "ok" }>;
+  nameBySlug: Map<string, string>;
+  sort: Parameters<typeof buildDeals>[1];
+  cityName: string;
+  topicName: string;
+}) {
+  const { consoles, others, models } = buildDeals(result.listings, sort);
+  const medianBySlug = new Map(models.map((m) => [m.slug, m.medianCents]));
+  const nameOf = (l: DealListing) =>
+    l.match.kind === "console" ? (nameBySlug.get(l.match.slug) ?? null) : null;
+  const medianOf = (l: DealListing) =>
+    l.match.kind === "console" ? (medianBySlug.get(l.match.slug) ?? null) : null;
+  const deals = consoles.filter((l) => (l.belowMedianPercent ?? 0) >= 15).length;
+
+  return (
+    <>
+      <section aria-label="Summary" className="grid grid-cols-3 gap-2 sm:gap-3">
+        <Stat label="Consoles" value={String(consoles.length)} hint={`${topicName} in ${cityName}`} />
+        <Stat
+          label="15%+ below"
+          value={String(deals)}
+          hint="compared with the same model nearby"
+          accent={deals > 0}
+        />
+        <Stat
+          label="Updated"
+          value={<RelativeTime iso={result.fetchedAt} />}
+          hint="refreshes about every 30 minutes"
+        />
+      </section>
+
+      {models.length > 0 && (
+        <section aria-label="Typical asking prices" className="flex flex-wrap gap-2">
+          {models.map((m) => (
+            <span
+              key={m.slug}
+              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground tabular"
+            >
+              <span className="font-medium text-foreground">
+                {nameBySlug.get(m.slug) ?? m.slug}
+              </span>
+              {" · "}
+              {m.medianCents !== null
+                ? `typical ask ${formatCents(m.medianCents)}`
+                : `fewer than ${MIN_SAMPLE} listings`}
+              {` · ${m.count} listed`}
+            </span>
+          ))}
+        </section>
+      )}
+
+      {consoles.length === 0 ? (
+        <EmptyState
+          icon={PackageSearch}
+          title="No consoles found on this page"
+          description="OfferUp's page for this city had listings, but none we could match to a console. Try another console or a bigger city nearby."
+        />
+      ) : (
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {consoles.map((l) => (
+            <ListingCard key={l.id} listing={l} productName={nameOf(l)} medianCents={medianOf(l)} />
+          ))}
+        </ul>
+      )}
+
+      {others.length > 0 && (
+        <details className="group rounded-xl border border-border bg-card [&_summary::-webkit-details-marker]:hidden">
+          <summary className="cursor-pointer list-none px-4 py-3 text-sm text-muted-foreground hover:text-foreground">
+            <span className="group-open:hidden">Show</span>
+            <span className="hidden group-open:inline">Hide</span> {others.length} other listings
+            (accessories, games, unclear titles, financing ads)
+          </summary>
+          <ul className="divide-y divide-border border-t border-border text-sm">
+            {others.map((l) => (
+              <li key={l.id} className="flex items-center justify-between gap-4 px-4 py-2.5">
+                <a
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-w-0 truncate hover:underline"
+                >
+                  {l.title}
+                </a>
+                <span className="shrink-0 text-muted-foreground tabular">
+                  {l.priceCents !== null ? formatCents(l.priceCents) : "—"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <p className="text-xs text-muted-foreground">
+        Listings come from OfferUp&apos;s public{" "}
+        <a
+          href={result.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          {topicName} page for {cityName}
+        </a>
+        . Prices are asking prices, not sold prices, and &ldquo;typical&rdquo; is the median ask for
+        the same model on that page. Arbivo is not affiliated with OfferUp.
+      </p>
+    </>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  hint,
+  accent,
+}: {
+  label: string;
+  value: React.ReactNode;
+  hint: string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="min-w-0 rounded-xl border border-border bg-card p-3 sm:p-4">
+      <p className="truncate text-xs text-muted-foreground">{label}</p>
+      <p
+        className={`mt-1 text-lg font-semibold tracking-tight tabular sm:text-2xl ${accent ? "text-primary" : ""}`}
+      >
+        {value}
+      </p>
+      <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{hint}</p>
+    </div>
+  );
+}
+
+function DealsSkeleton() {
+  return (
+    <div className="grid gap-6">
+      <PanelSkeleton className="h-32" />
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-24 rounded-xl" />
+        ))}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-96 rounded-xl" />
+        ))}
+      </div>
+    </div>
   );
 }

@@ -53,17 +53,28 @@ export function ProfitCalculator({
   defaults,
   remaining,
   limit,
+  initial,
 }: {
   categories: CalculatorCategory[];
   products: CalculatorProduct[];
   defaults: { sellingFeePercent: string; shipping: string; desiredProfit: string };
   remaining: number;
   limit: number;
+  /** Prefill from a Deal Finder listing. Ignored when the product's category isn't usable. */
+  initial?: { productId?: string; purchasePrice?: string; title?: string; notes?: string };
 }) {
   const usable = categories.filter((c) => c.access && c.availability === "available");
-  const [categoryId, setCategoryId] = useState(usable[0]?.id ?? "");
-  const [productId, setProductId] = useState("");
-  const [values, setValues] = useState<Values>({ ...EMPTY, ...defaults });
+  const initialProduct = products.find((p) => p.id === initial?.productId);
+  const initialUsable = initialProduct && usable.some((c) => c.id === initialProduct.categoryId);
+  const [categoryId, setCategoryId] = useState(
+    initialUsable ? initialProduct.categoryId : (usable[0]?.id ?? ""),
+  );
+  const [productId, setProductId] = useState(initialUsable ? initialProduct.id : "");
+  const [values, setValues] = useState<Values>({
+    ...EMPTY,
+    ...defaults,
+    purchasePrice: initial?.purchasePrice ?? "",
+  });
   const [state, action] = useActionState(saveAnalysis, initialFormState);
 
   const categoryProducts = products.filter((p) => p.categoryId === categoryId);
@@ -181,7 +192,7 @@ export function ProfitCalculator({
                   {...aria}
                   name="title"
                   maxLength={160}
-                  defaultValue={state.status === "error" ? state.fields?.title : undefined}
+                  defaultValue={state.status === "error" ? state.fields?.title : initial?.title}
                   placeholder="e.g. Marketplace pickup, Main St"
                 />
               )}
@@ -259,7 +270,7 @@ export function ProfitCalculator({
                   name="notes"
                   maxLength={2000}
                   rows={3}
-                  defaultValue={state.status === "error" ? state.fields?.notes : undefined}
+                  defaultValue={state.status === "error" ? state.fields?.notes : initial?.notes}
                 />
               )}
             </Field>
