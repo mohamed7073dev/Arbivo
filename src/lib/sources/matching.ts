@@ -45,7 +45,12 @@ export const CONSOLE_NAME: Record<ConsoleSlug, string> = {
 };
 
 export type MatchResult =
-  | { kind: "console"; slug: ConsoleSlug }
+  | {
+      kind: "console";
+      slug: ConsoleSlug;
+      /** Priced well below normal for this model: possibly a steal, possibly a scam or mislabel. */
+      unusuallyCheap?: true;
+    }
   | { kind: "excluded"; reason: "spam" | "accessory" | "not-a-console" | "price" }
   | { kind: "unmatched" };
 
@@ -141,6 +146,10 @@ export function matchListing(title: string, priceCents: number | null): MatchRes
   if (!slug) return { kind: "unmatched" };
 
   const [min, max] = PRICE_RANGE[slug];
+  // Cheap-but-plausible stays visible with a warning; absurd prices (a $20 "PS5") stay hidden.
+  if (priceCents !== null && priceCents < min && priceCents >= Math.round(min * 0.4)) {
+    return { kind: "console", slug, unusuallyCheap: true };
+  }
   if (priceCents === null || priceCents < min || priceCents > max) {
     return { kind: "excluded", reason: "price" };
   }

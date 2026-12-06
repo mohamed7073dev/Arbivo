@@ -40,7 +40,8 @@ export function buildDeals(listings: MarketListing[], sort: DealSort = "deals") 
 
   const pricesByModel = new Map<ConsoleSlug, number[]>();
   for (const l of matched) {
-    if (l.match.kind === "console" && l.priceCents !== null) {
+    // Unusually cheap listings don't count toward the typical price.
+    if (l.match.kind === "console" && !l.match.unusuallyCheap && l.priceCents !== null) {
       const list = pricesByModel.get(l.match.slug) ?? [];
       list.push(l.priceCents);
       pricesByModel.set(l.match.slug, list);

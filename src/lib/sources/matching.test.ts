@@ -72,6 +72,11 @@ describe("matchListing", () => {
 
   it("drops implausible prices", () => {
     expect(matchListing("PS5 Slim console", 1_000)).toEqual({ kind: "excluded", reason: "price" });
+    expect(matchListing("Sony PS5 Pro Bundle", 27_500)).toEqual({
+      kind: "console",
+      slug: "playstation-5-pro",
+      unusuallyCheap: true,
+    });
     expect(matchListing("PS5 Slim console", null)).toEqual({ kind: "excluded", reason: "price" });
   });
 });

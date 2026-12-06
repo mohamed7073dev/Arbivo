@@ -20,7 +20,8 @@ export function ListingCard({
   medianCents: number | null;
 }) {
   const below = listing.belowMedianPercent;
-  const goodDeal = below !== null && below >= GOOD_DEAL_PERCENT;
+  const cheap = listing.match.kind === "console" && listing.match.unusuallyCheap;
+  const goodDeal = !cheap && below !== null && below >= GOOD_DEAL_PERCENT;
   const slug = listing.match.kind === "console" ? listing.match.slug : null;
 
   const analyzeParams = new URLSearchParams({ title: listing.title, source: listing.url });
@@ -58,6 +59,14 @@ export function ListingCard({
         <span className="absolute right-2 bottom-2 rounded-full bg-background/80 px-2 py-0.5 text-[11px] font-medium text-foreground backdrop-blur-sm">
           {SOURCE_LABEL[listing.source]}
         </span>
+        {cheap && (
+          <span
+            className="absolute top-2 left-2 rounded-full bg-warning px-2.5 py-1 text-xs font-semibold text-background"
+            title="Much cheaper than this console usually sells for. Could be a steal, a scam or a mislabeled listing."
+          >
+            Unusually cheap · check it
+          </span>
+        )}
         {goodDeal && medianCents !== null && (
           <span
             className="absolute top-2 left-2 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground tabular"
