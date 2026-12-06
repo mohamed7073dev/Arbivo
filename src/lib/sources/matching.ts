@@ -24,6 +24,26 @@ export type ConsoleSlug =
   | "nintendo-switch-oled"
   | "nintendo-switch-2";
 
+/** Display names, matching `public.products.name`. */
+export const CONSOLE_NAME: Record<ConsoleSlug, string> = {
+  "playstation-4": "PlayStation 4",
+  "playstation-4-slim": "PlayStation 4 Slim",
+  "playstation-4-pro": "PlayStation 4 Pro",
+  "playstation-5": "PlayStation 5",
+  "playstation-5-digital-edition": "PlayStation 5 Digital",
+  "playstation-5-slim": "PlayStation 5 Slim",
+  "playstation-5-pro": "PlayStation 5 Pro",
+  "xbox-one": "Xbox One",
+  "xbox-one-s": "Xbox One S",
+  "xbox-one-x": "Xbox One X",
+  "xbox-series-s": "Xbox Series S",
+  "xbox-series-x": "Xbox Series X",
+  "nintendo-switch": "Nintendo Switch",
+  "nintendo-switch-lite": "Switch Lite",
+  "nintendo-switch-oled": "Switch OLED",
+  "nintendo-switch-2": "Switch 2",
+};
+
 export type MatchResult =
   | { kind: "console"; slug: ConsoleSlug }
   | { kind: "excluded"; reason: "spam" | "accessory" | "not-a-console" | "price" }
@@ -55,7 +75,7 @@ const MADE_FOR =
 const SPAM =
   /\b(no credit|pay ?down|financ\w*|lease|rent to own|down payment|payment plan|weekly|biweekly|layaway)\b/;
 const NOT_A_CONSOLE =
-  /\b(box only|empty box|just the box|for parts|parts only|as is|titles|games? (bundle|lot|collection)|broken|not working|doesn t work|wtb|looking for|want to buy|buying|iso|trade only|gift card|code|codes|portal|vr2|psvr\d?|repair|repairs|fix|fixing|service|services|replacement|shell|motherboard|hdmi|port|logitech|g29|g920|g923|thrustmaster|racing|driving force|steering|pedals|monitor|tv|chair|desk|arcade stick|fight stick)\b/;
+  /\b(box only|empty box|just the box|for parts|parts only|as is|titles|games? (bundle|lot|collection)|amiibos?|home circuit|figures?|toys?|broken|not working|doesn t work|wtb|looking for|want to buy|buying|iso|trade only|gift card|code|codes|portal|vr2|psvr\d?|repair|repairs|fix|fixing|service|services|replacement|shell|motherboard|hdmi|port|logitech|g29|g920|g923|thrustmaster|racing|driving force|steering|pedals|monitor|tv|chair|desk|arcade stick|fight stick)\b/;
 const ACCESSORY =
   /\b(controllers?|dualsense|joy ?cons?|games?|headsets?|case|skins?|stand|charg\w*|cables?|remote|cover|faceplates?|plates|dock|wheel|fan|mount|keyboard|mouse|sd card|memory card|hard drive|ssd|disc drive|grip|camera|stickers?)\b/;
 const CONSOLE_SIGNAL =

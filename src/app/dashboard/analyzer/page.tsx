@@ -94,16 +94,15 @@ async function AnalyzerContent({
   );
 }
 
-/** Only OfferUp listing links are accepted as a prefilled note. */
+/** Only marketplace listing links (OfferUp, Craigslist) are accepted as a prefilled note. */
 function safeListingUrl(value: string | undefined): string | undefined {
   if (!value) return undefined;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" &&
-      url.hostname === "offerup.com" &&
-      url.pathname.startsWith("/item/detail/")
-      ? url.toString()
-      : undefined;
+    if (url.protocol !== "https:") return undefined;
+    const offerup = url.hostname === "offerup.com" && url.pathname.startsWith("/item/detail/");
+    const craigslist = /(^|\.)craigslist\.org$/.test(url.hostname);
+    return offerup || craigslist ? url.toString() : undefined;
   } catch {
     return undefined;
   }

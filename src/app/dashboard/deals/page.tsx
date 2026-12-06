@@ -17,7 +17,7 @@ import {
   type DealListing,
   type DealSort,
 } from "@/lib/sources/deals";
-import { getOfferUpListings } from "@/lib/sources/offerup";
+import { getListings, type CombinedListings } from "@/lib/sources";
 import {
   DEFAULT_CITY,
   DEFAULT_TOPIC,
@@ -25,6 +25,7 @@ import {
   isOfferUpTopic,
   listOfferUpCities,
   listOfferUpStates,
+  OFFERUP_TOPICS,
 } from "@/lib/sources/offerup/topics";
 
 export const metadata: Metadata = { title: "Deal Finder" };
@@ -39,7 +40,7 @@ export default function DealFinderPage({ searchParams }: PageProps<"/dashboard/d
         description="Live console listings near you. Good deals are flagged."
         actions={
           <Badge variant="positive">
-            <Radio aria-hidden /> Live · OfferUp
+            <Radio aria-hidden /> Live
           </Badge>
         }
       />
@@ -57,17 +58,15 @@ async function Deals({ searchParams }: { searchParams: SearchParams }) {
   const requestedCity = getOfferUpCity(first(params.city));
   const city = requestedCity ?? getOfferUpCity(DEFAULT_CITY)!;
   const requestedTopic = first(params.console);
-  const topic =
-    isOfferUpTopic(requestedTopic) && city.topics.includes(requestedTopic)
-      ? requestedTopic
-      : city.topics.includes(DEFAULT_TOPIC)
-        ? DEFAULT_TOPIC
-        : city.topics[0]!;
+  // Craigslist covers every console in every city, so all tabs are available.
+  const topic = isOfferUpTopic(requestedTopic) ? requestedTopic : DEFAULT_TOPIC;
   const sortParam = first(params.sort);
   const sort = isDealSort(sortParam) ? sortParam : "deals";
   const query = (first(params.q) ?? "").slice(0, 80);
 
-  const result = await getOfferUpListings(city.slug, topic);
+  const result = await getListings(city.slug, topic);
+  const allDown = result.fetchedAt === null;
+  const allDisabled = Object.values(result.sources).every((s) => s === "disabled");
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -76,24 +75,20 @@ async function Deals({ searchParams }: { searchParams: SearchParams }) {
         cities={listOfferUpCities()}
         city={city.slug}
         topic={topic}
-        availableTopics={city.topics}
+        availableTopics={OFFERUP_TOPICS.map((t) => t.key)}
         sort={sort}
         query={query}
         cityFromUrl={Boolean(requestedCity)}
       />
 
-      {result.status === "ok" ? (
+      {!allDown ? (
         <Results result={result} sort={sort} query={query} />
       ) : (
-        <Alert variant={result.status === "disabled" ? "info" : "warning"}>
+        <Alert variant={allDisabled ? "info" : "warning"}>
           <AlertTriangle aria-hidden />
           <div>
             <p className="font-medium">
-              {result.status === "disabled"
-                ? "Live listings are switched off."
-                : result.status === "blocked"
-                  ? "OfferUp isn't responding to us right now."
-                  : "Listings couldn't be loaded."}
+              {allDisabled ? "Live listings are switched off." : "Listings couldn't be loaded."}
             </p>
             <p className="mt-1 text-muted-foreground">Try again in a little while.</p>
           </div>
@@ -108,7 +103,7 @@ function Results({
   sort,
   query,
 }: {
-  result: Extract<Awaited<ReturnType<typeof getOfferUpListings>>, { status: "ok" }>;
+  result: CombinedListings;
   sort: DealSort;
   query: string;
 }) {
@@ -137,7 +132,7 @@ function Results({
           )}
           <span className="hidden sm:inline">
             {" · updated "}
-            <RelativeTime iso={result.fetchedAt} />
+            <RelativeTime iso={result.fetchedAt!} />
           </span>
         </p>
         <SortSelect sort={sort} />
@@ -185,17 +180,8 @@ function Results({
       )}
 
       <p className="text-xs text-muted-foreground">
-        Asking prices from{" "}
-        <a
-          href={result.sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-2 hover:text-foreground"
-        >
-          OfferUp
-        </a>
-        . &ldquo;% under&rdquo; compares with what the same model is usually listed for here. Not
-        affiliated with OfferUp.
+        Asking prices from OfferUp and Craigslist. &ldquo;% under&rdquo; compares with what the same
+        model is usually listed for nearby. Not affiliated with either site.
       </p>
     </>
   );

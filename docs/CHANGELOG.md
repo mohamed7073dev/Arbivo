@@ -7,6 +7,8 @@
 - The Deal Finder shows live OfferUp console listings for 648 cities, filtered by console,
   with spam, accessories and repair ads removed and each listing compared with the typical
   asking price of the same model nearby.
+- Craigslist listings join OfferUp in the same feed, labeled by source. Every console tab
+  now works in every city.
 - Search by state, then city, plus a keyword search over listing titles. Results show a
   single summary line and simple cards (price, title, place, "% under" badge for good deals).
 - "Analyze" on a listing opens the Product Analyzer prefilled with the product, price, title

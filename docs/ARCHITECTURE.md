@@ -106,7 +106,16 @@ rows). Move this into a SQL aggregate when users have more analyses.
 
 ### Marketplace sources (Deal Finder)
 
-`/dashboard/deals` shows live OfferUp console listings. `src/lib/sources/offerup/` fetches
+`/dashboard/deals` shows live console listings from OfferUp and Craigslist in one feed
+(`src/lib/sources/index.ts` fetches both in parallel; each fails independently).
+
+**Craigslist** (`src/lib/sources/craigslist/`): one search page per city + console,
+`https://<area>.craigslist.org/search/vga?query=…`, which robots.txt allows. We read the static
+result list (title, price, area, link; no photos) and never open listing pages. `areas.ts`
+maps each city in the picker to its nearest Craigslist area (Craigslist's public area list +
+US Census Gazetteer coordinates). Kill switch: `CRAIGSLIST_SOURCE_ENABLED=false`.
+
+**OfferUp:** `src/lib/sources/offerup/` fetches
 one public topic page (`/c/video-games-and-consoles/<console>/in/<city>`) per request, the
 same pages OfferUp lists in its sitemap for crawlers; `robots.txt` blocks bots from its
 keyword search, so we never use it. `cities.ts` is generated from that sitemap (648 cities and

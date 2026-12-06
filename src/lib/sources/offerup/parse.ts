@@ -1,16 +1,8 @@
 import { parseMoneyToCents } from "@/lib/money";
 
-export type OfferUpListing = {
-  id: string;
-  title: string;
-  /** Asking price in cents, or null when the listing has no usable price. */
-  priceCents: number | null;
-  location: string | null;
-  imageUrl: string | null;
-  url: string;
-  localPickup: boolean;
-  shipping: boolean;
-};
+import type { MarketListing } from "../types";
+
+export type OfferUpListing = MarketListing;
 
 const NEXT_DATA = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/;
 const ID_PATTERN = /^[a-zA-Z0-9-]{1,64}$/;
@@ -60,17 +52,15 @@ export function parseOfferUpPage(html: string): OfferUpListing[] | null {
     if (!id || !title || !ID_PATTERN.test(id) || seen.has(id)) continue;
     seen.add(id);
 
-    const flags = Array.isArray(raw.flags) ? raw.flags.filter((f) => typeof f === "string") : [];
     const price = asString(raw.price);
     listings.push({
-      id,
+      id: `offerup:${id}`,
+      source: "offerup",
       title: title.slice(0, 200),
       priceCents: price ? parseMoneyToCents(price) : null,
       location: asString(raw.locationName),
       imageUrl: safeImageUrl((raw.image as { url?: unknown } | null)?.url),
       url: `https://offerup.com/item/detail/${id}`,
-      localPickup: flags.includes("LOCAL_PICKUP"),
-      shipping: flags.some((f) => f.includes("SHIP")),
     });
   }
   return listings;

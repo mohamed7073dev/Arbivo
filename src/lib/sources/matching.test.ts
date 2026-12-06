@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildDeals } from "./deals";
 import { classifyConsole, matchListing, medianCents } from "./matching";
+import { parseCraigslistPage, tidyLocation } from "./craigslist/parse";
 import { parseOfferUpPage } from "./offerup/parse";
 
 describe("classifyConsole", () => {
@@ -106,14 +107,13 @@ describe("parseOfferUpPage", () => {
     );
     expect(listings).toEqual([
       {
-        id: "a-1",
+        id: "offerup:a-1",
+        source: "offerup",
         title: "PS5 Slim",
         priceCents: 45_000,
         location: "Houston, TX",
         imageUrl: "https://images.offerup.com/a-1.jpg",
         url: "https://offerup.com/item/detail/a-1",
-        localPickup: true,
-        shipping: false,
       },
     ]);
   });
@@ -155,8 +155,59 @@ describe("buildDeals", () => {
     )!;
     const { consoles, others, models } = buildDeals(listings);
     expect(models).toEqual([{ slug: "playstation-5-slim", count: 3, medianCents: 40_000 }]);
-    expect(consoles.map((l) => l.id)).toEqual(["3", "2", "1"]);
+    expect(consoles.map((l) => l.id)).toEqual(["offerup:3", "offerup:2", "offerup:1"]);
     expect(consoles[0]?.belowMedianPercent).toBe(25);
-    expect(others.map((l) => l.id)).toEqual(["4"]);
+    expect(others.map((l) => l.id)).toEqual(["offerup:4"]);
+  });
+});
+
+describe("parseCraigslistPage", () => {
+  const item = (href: string, title: string, price: string, location: string) => `
+    <li class="cl-static-search-result" title="${title}">
+      <a href="${href}">
+        <div class="title">${title}</div>
+        <div class="details"><div class="price">${price}</div>
+        <div class="location">
+          ${location}
+        </div></div>
+      </a>
+    </li>`;
+  const page = (items: string) => `<ol class="cl-static-search-results">${items}</ol>`;
+
+  it("reads title, price, place and link", () => {
+    const listings = parseCraigslistPage(
+      page(
+        item(
+          "https://www.craigslist.org/view/d/houston-sony-ps5/wC2qM32cdAcU4doYPaQzTd",
+          "Sony PS5 disc &amp; 2 controllers",
+          "$550",
+          "houston tx (galleria)",
+        ),
+      ),
+    );
+    expect(listings).toEqual([
+      {
+        id: "craigslist:wC2qM32cdAcU4doYPaQzTd",
+        source: "craigslist",
+        title: "Sony PS5 disc & 2 controllers",
+        priceCents: 55_000,
+        location: "Galleria · Houston, TX",
+        imageUrl: null,
+        url: "https://www.craigslist.org/view/d/houston-sony-ps5/wC2qM32cdAcU4doYPaQzTd",
+      },
+    ]);
+  });
+
+  it("skips foreign links and returns null without the result list", () => {
+    expect(
+      parseCraigslistPage(page(item("https://evil.example/view/abc123", "PS5", "$1", "x"))),
+    ).toEqual([]);
+    expect(parseCraigslistPage("<html>blocked</html>")).toBeNull();
+  });
+
+  it("tidies locations and keeps odd ones as-is", () => {
+    expect(tidyLocation("seattle wa")).toBe("Seattle, WA");
+    expect(tidyLocation("Downtown")).toBe("Downtown");
+    expect(tidyLocation("  ")).toBeNull();
   });
 });

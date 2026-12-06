@@ -1,16 +1,11 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getSiteUrl } from "@/lib/env";
-import { parseOfferUpPage, type OfferUpListing } from "./parse";
+import type { SourceResult } from "../result";
+import { parseOfferUpPage } from "./parse";
 import { getOfferUpCity, type OfferUpTopic } from "./topics";
 
-export type { OfferUpListing } from "./parse";
-
-export type OfferUpResult =
-  | { status: "ok"; listings: OfferUpListing[]; fetchedAt: string; sourceUrl: string }
-  | { status: "disabled" }
-  | { status: "blocked"; httpStatus: number }
-  | { status: "error"; message: string };
+export type OfferUpResult = SourceResult;
 
 /**
  * Fetches one OfferUp console topic page for a city.

@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Calculator, ExternalLink, ImageOff, MapPin } from "lucide-react";
+import { Calculator, ExternalLink, Gamepad2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { centsToDecimalString, formatCents } from "@/lib/money";
 import { GOOD_DEAL_PERCENT, type DealListing } from "@/lib/sources/deals";
+import { CONSOLE_NAME } from "@/lib/sources/matching";
+import { SOURCE_LABEL } from "@/lib/sources/types";
 
 /** "$400" for whole dollars, "$399.99" otherwise. */
 function formatPrice(cents: number): string {
@@ -47,10 +49,15 @@ export function ListingCard({
             className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
           />
         ) : (
-          <span className="grid size-full place-items-center text-muted-foreground">
-            <ImageOff className="size-6" />
+          <span className="flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-muted to-card text-muted-foreground">
+            <Gamepad2 className="size-9 opacity-50" />
+            {slug && <span className="text-sm font-medium">{CONSOLE_NAME[slug]}</span>}
+            <span className="text-[11px] opacity-70">No photo in search results</span>
           </span>
         )}
+        <span className="absolute right-2 bottom-2 rounded-full bg-background/80 px-2 py-0.5 text-[11px] font-medium text-foreground backdrop-blur-sm">
+          {SOURCE_LABEL[listing.source]}
+        </span>
         {goodDeal && medianCents !== null && (
           <span
             className="absolute top-2 left-2 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground tabular"
@@ -83,7 +90,9 @@ export function ListingCard({
           <Button asChild size="sm" variant="secondary">
             <a href={listing.url} target="_blank" rel="noopener noreferrer">
               <ExternalLink />
-              <span className="sr-only">View on OfferUp (opens in a new tab)</span>
+              <span className="sr-only">
+                View on {SOURCE_LABEL[listing.source]} (opens in a new tab)
+              </span>
             </a>
           </Button>
         </div>

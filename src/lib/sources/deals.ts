@@ -1,5 +1,5 @@
 import { matchListing, medianCents, type ConsoleSlug, type MatchResult } from "./matching";
-import type { OfferUpListing } from "./offerup/parse";
+import type { MarketListing } from "./types";
 
 /** Minimum matched listings of one model before we show a "typical asking price". */
 export const MIN_SAMPLE = 3;
@@ -14,7 +14,7 @@ export function matchesQuery(title: string, query: string): boolean {
   return words.every((w) => haystack.includes(w));
 }
 
-export type DealListing = OfferUpListing & {
+export type DealListing = MarketListing & {
   /** Position on the source page (OfferUp shows newest and most relevant first). */
   position: number;
   match: MatchResult;
@@ -35,7 +35,7 @@ export type DealSort = "deals" | "price-asc" | "price-desc" | "recent";
  * with the median asking price of the same model on the same page. Asking prices are not
  * sold prices; the UI labels them that way.
  */
-export function buildDeals(listings: OfferUpListing[], sort: DealSort = "deals") {
+export function buildDeals(listings: MarketListing[], sort: DealSort = "deals") {
   const matched = listings.map((l) => ({ ...l, match: matchListing(l.title, l.priceCents) }));
 
   const pricesByModel = new Map<ConsoleSlug, number[]>();
