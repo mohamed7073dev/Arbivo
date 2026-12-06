@@ -90,7 +90,7 @@ test("pricing shows all four plans and no paid checkout", async ({ page }) => {
 
 test("legal pages are marked as drafts", async ({ page }) => {
   await page.goto("/terms");
-  await expect(page.getByText(/Draft placeholder — not legally binding/)).toBeVisible();
+  await expect(page.getByText(/Draft placeholder, not legally binding/)).toBeVisible();
 });
 
 test("protected routes redirect to login", async ({ page }) => {
