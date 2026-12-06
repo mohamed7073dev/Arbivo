@@ -55,7 +55,7 @@ const MADE_FOR =
 const SPAM =
   /\b(no credit|pay ?down|financ\w*|lease|rent to own|down payment|payment plan|weekly|biweekly|layaway)\b/;
 const NOT_A_CONSOLE =
-  /\b(box only|empty box|just the box|for parts|parts only|broken|not working|doesn t work|wtb|looking for|want to buy|buying|iso|trade only|gift card|code|codes|portal|vr2|psvr\d?|repair|repairs|fix|fixing|service|services|replacement|shell|motherboard|hdmi|port|logitech|g29|g920|g923|thrustmaster|racing|driving force|steering|pedals|monitor|tv|chair|desk|arcade stick|fight stick)\b/;
+  /\b(box only|empty box|just the box|for parts|parts only|as is|titles|games? (bundle|lot|collection)|broken|not working|doesn t work|wtb|looking for|want to buy|buying|iso|trade only|gift card|code|codes|portal|vr2|psvr\d?|repair|repairs|fix|fixing|service|services|replacement|shell|motherboard|hdmi|port|logitech|g29|g920|g923|thrustmaster|racing|driving force|steering|pedals|monitor|tv|chair|desk|arcade stick|fight stick)\b/;
 const ACCESSORY =
   /\b(controllers?|dualsense|joy ?cons?|games?|headsets?|case|skins?|stand|charg\w*|cables?|remote|cover|faceplates?|plates|dock|wheel|fan|mount|keyboard|mouse|sd card|memory card|hard drive|ssd|disc drive|grip|camera|stickers?)\b/;
 const CONSOLE_SIGNAL =

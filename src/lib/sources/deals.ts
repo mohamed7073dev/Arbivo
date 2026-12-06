@@ -4,6 +4,16 @@ import type { OfferUpListing } from "./offerup/parse";
 /** Minimum matched listings of one model before we show a "typical asking price". */
 export const MIN_SAMPLE = 3;
 
+/** A console this far (percent) below the typical ask for its model counts as a good deal. */
+export const GOOD_DEAL_PERCENT = 15;
+
+/** True when every word of the search query appears in the title (case-insensitive). */
+export function matchesQuery(title: string, query: string): boolean {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const haystack = title.toLowerCase();
+  return words.every((w) => haystack.includes(w));
+}
+
 export type DealListing = OfferUpListing & {
   /** Position on the source page (OfferUp shows newest and most relevant first). */
   position: number;

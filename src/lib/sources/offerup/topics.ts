@@ -33,8 +33,76 @@ export function getOfferUpCity(slug: string | undefined): OfferUpCity | undefine
   return slug ? bySlug.get(slug) : undefined;
 }
 
-export function listOfferUpCities(): { slug: string; name: string }[] {
-  return OFFERUP_CITIES.map(([slug, name]) => ({ slug, name }));
+const STATE_NAMES: Record<string, string> = {
+  AL: "Alabama",
+  AK: "Alaska",
+  AZ: "Arizona",
+  AR: "Arkansas",
+  CA: "California",
+  CO: "Colorado",
+  CT: "Connecticut",
+  DE: "Delaware",
+  DC: "District of Columbia",
+  FL: "Florida",
+  GA: "Georgia",
+  HI: "Hawaii",
+  ID: "Idaho",
+  IL: "Illinois",
+  IN: "Indiana",
+  IA: "Iowa",
+  KS: "Kansas",
+  KY: "Kentucky",
+  LA: "Louisiana",
+  ME: "Maine",
+  MD: "Maryland",
+  MA: "Massachusetts",
+  MI: "Michigan",
+  MN: "Minnesota",
+  MS: "Mississippi",
+  MO: "Missouri",
+  MT: "Montana",
+  NE: "Nebraska",
+  NV: "Nevada",
+  NH: "New Hampshire",
+  NJ: "New Jersey",
+  NM: "New Mexico",
+  NY: "New York",
+  NC: "North Carolina",
+  ND: "North Dakota",
+  OH: "Ohio",
+  OK: "Oklahoma",
+  OR: "Oregon",
+  PA: "Pennsylvania",
+  RI: "Rhode Island",
+  SC: "South Carolina",
+  SD: "South Dakota",
+  TN: "Tennessee",
+  TX: "Texas",
+  UT: "Utah",
+  VT: "Vermont",
+  VA: "Virginia",
+  WA: "Washington",
+  WV: "West Virginia",
+  WI: "Wisconsin",
+  WY: "Wyoming",
+};
+
+export type CityOption = { slug: string; city: string; state: string };
+
+/** Every OfferUp city, split into city name and state code, for the location pickers. */
+export function listOfferUpCities(): CityOption[] {
+  return OFFERUP_CITIES.map(([slug, name]) => {
+    const comma = name.lastIndexOf(", ");
+    return { slug, city: name.slice(0, comma), state: name.slice(comma + 2) };
+  });
+}
+
+/** States that have at least one OfferUp city, sorted by full name. */
+export function listOfferUpStates(): { code: string; name: string }[] {
+  const codes = new Set(listOfferUpCities().map((c) => c.state));
+  return [...codes]
+    .map((code) => ({ code, name: STATE_NAMES[code] ?? code }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function isOfferUpTopic(value: string | undefined): value is OfferUpTopic {

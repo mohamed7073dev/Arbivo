@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AlertTriangle, PackageSearch, Radio } from "lucide-react";
-import { DealFilters } from "@/components/deals/deal-filters";
+import { DealFilters, SortSelect } from "@/components/deals/deal-filters";
 import { ListingCard } from "@/components/deals/listing-card";
 import { RelativeTime } from "@/components/deals/relative-time";
 import { EmptyState, PageHeader, PanelSkeleton } from "@/components/dashboard/page-parts";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getProducts } from "@/lib/data/catalog";
 import { formatCents } from "@/lib/money";
-import { buildDeals, isDealSort, MIN_SAMPLE, type DealListing } from "@/lib/sources/deals";
+import {
+  buildDeals,
+  GOOD_DEAL_PERCENT,
+  isDealSort,
+  matchesQuery,
+  type DealListing,
+  type DealSort,
+} from "@/lib/sources/deals";
 import { getOfferUpListings } from "@/lib/sources/offerup";
 import {
   DEFAULT_CITY,
@@ -18,7 +24,7 @@ import {
   getOfferUpCity,
   isOfferUpTopic,
   listOfferUpCities,
-  topicLabel,
+  listOfferUpStates,
 } from "@/lib/sources/offerup/topics";
 
 export const metadata: Metadata = { title: "Deal Finder" };
@@ -30,7 +36,7 @@ export default function DealFinderPage({ searchParams }: PageProps<"/dashboard/d
     <>
       <PageHeader
         title="Deal Finder"
-        description="Live console listings near you, compared with what the same model is listed for nearby."
+        description="Live console listings near you. Good deals are flagged."
         actions={
           <Badge variant="positive">
             <Radio aria-hidden /> Live · OfferUp
@@ -59,50 +65,37 @@ async function Deals({ searchParams }: { searchParams: SearchParams }) {
         : city.topics[0]!;
   const sortParam = first(params.sort);
   const sort = isDealSort(sortParam) ? sortParam : "deals";
+  const query = (first(params.q) ?? "").slice(0, 80);
 
-  const [result, products] = await Promise.all([
-    getOfferUpListings(city.slug, topic),
-    getProducts(),
-  ]);
-  const nameBySlug = new Map(products.map((p) => [p.slug, p.name]));
+  const result = await getOfferUpListings(city.slug, topic);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <DealFilters
+        states={listOfferUpStates()}
         cities={listOfferUpCities()}
         city={city.slug}
         topic={topic}
         availableTopics={city.topics}
         sort={sort}
+        query={query}
         cityFromUrl={Boolean(requestedCity)}
       />
 
       {result.status === "ok" ? (
-        <Results
-          listings={result}
-          nameBySlug={nameBySlug}
-          sort={sort}
-          cityName={city.name}
-          topicName={topicLabel(topic)}
-        />
+        <Results result={result} sort={sort} query={query} />
       ) : (
         <Alert variant={result.status === "disabled" ? "info" : "warning"}>
           <AlertTriangle aria-hidden />
           <div>
             <p className="font-medium">
               {result.status === "disabled"
-                ? "The OfferUp source is switched off."
+                ? "Live listings are switched off."
                 : result.status === "blocked"
-                  ? "OfferUp is not accepting our requests right now."
-                  : "Listings could not be loaded."}
+                  ? "OfferUp isn't responding to us right now."
+                  : "Listings couldn't be loaded."}
             </p>
-            <p className="mt-1 text-muted-foreground">
-              {result.status === "disabled"
-                ? "An administrator turned off live OfferUp listings. Nothing is being fetched."
-                : result.status === "blocked"
-                  ? `OfferUp answered with HTTP ${result.httpStatus}. Arbivo backs off for an hour instead of retrying.`
-                  : `${result.message} Try again later.`}
-            </p>
+            <p className="mt-1 text-muted-foreground">Try again in a little while.</p>
           </div>
         </Alert>
       )}
@@ -111,83 +104,65 @@ async function Deals({ searchParams }: { searchParams: SearchParams }) {
 }
 
 function Results({
-  listings: result,
-  nameBySlug,
+  result,
   sort,
-  cityName,
-  topicName,
+  query,
 }: {
-  listings: Extract<Awaited<ReturnType<typeof getOfferUpListings>>, { status: "ok" }>;
-  nameBySlug: Map<string, string>;
-  sort: Parameters<typeof buildDeals>[1];
-  cityName: string;
-  topicName: string;
+  result: Extract<Awaited<ReturnType<typeof getOfferUpListings>>, { status: "ok" }>;
+  sort: DealSort;
+  query: string;
 }) {
-  const { consoles, others, models } = buildDeals(result.listings, sort);
-  const medianBySlug = new Map(models.map((m) => [m.slug, m.medianCents]));
-  const nameOf = (l: DealListing) =>
-    l.match.kind === "console" ? (nameBySlug.get(l.match.slug) ?? null) : null;
+  const built = buildDeals(result.listings, sort);
+  const medianBySlug = new Map(built.models.map((m) => [m.slug, m.medianCents]));
   const medianOf = (l: DealListing) =>
     l.match.kind === "console" ? (medianBySlug.get(l.match.slug) ?? null) : null;
-  const deals = consoles.filter((l) => (l.belowMedianPercent ?? 0) >= 15).length;
+
+  const consoles = built.consoles.filter((l) => matchesQuery(l.title, query));
+  const others = built.others.filter((l) => matchesQuery(l.title, query));
+  const goodDeals = consoles.filter((l) => (l.belowMedianPercent ?? 0) >= GOOD_DEAL_PERCENT).length;
 
   return (
     <>
-      <section aria-label="Summary" className="grid grid-cols-3 gap-2 sm:gap-3">
-        <Stat label="Consoles" value={String(consoles.length)} hint={`${topicName} in ${cityName}`} />
-        <Stat
-          label="15%+ below"
-          value={String(deals)}
-          hint="compared with the same model nearby"
-          accent={deals > 0}
-        />
-        <Stat
-          label="Updated"
-          value={<RelativeTime iso={result.fetchedAt} />}
-          hint="refreshes about every 30 minutes"
-        />
-      </section>
-
-      {models.length > 0 && (
-        <section aria-label="Typical asking prices" className="flex flex-wrap gap-2">
-          {models.map((m) => (
-            <span
-              key={m.slug}
-              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground tabular"
-            >
-              <span className="font-medium text-foreground">
-                {nameBySlug.get(m.slug) ?? m.slug}
-              </span>
+      <div className="-mt-2 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">{consoles.length}</span>{" "}
+          {consoles.length === 1 ? "listing" : "listings"}
+          {goodDeals > 0 && (
+            <>
               {" · "}
-              {m.medianCents !== null
-                ? `typical ask ${formatCents(m.medianCents)}`
-                : `fewer than ${MIN_SAMPLE} listings`}
-              {` · ${m.count} listed`}
-            </span>
-          ))}
-        </section>
-      )}
+              <span className="font-medium text-primary">
+                {goodDeals} good {goodDeals === 1 ? "deal" : "deals"}
+              </span>
+            </>
+          )}
+          <span className="hidden sm:inline">
+            {" · updated "}
+            <RelativeTime iso={result.fetchedAt} />
+          </span>
+        </p>
+        <SortSelect sort={sort} />
+      </div>
 
       {consoles.length === 0 ? (
         <EmptyState
           icon={PackageSearch}
-          title="No consoles found on this page"
-          description="OfferUp's page for this city had listings, but none we could match to a console. Try another console or a bigger city nearby."
+          title={query ? `Nothing matches “${query}”` : "No consoles listed here right now"}
+          description={
+            query ? "Try fewer words or clear the search." : "Try another console or a nearby city."
+          }
         />
       ) : (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {consoles.map((l) => (
-            <ListingCard key={l.id} listing={l} productName={nameOf(l)} medianCents={medianOf(l)} />
+            <ListingCard key={l.id} listing={l} medianCents={medianOf(l)} />
           ))}
         </ul>
       )}
 
       {others.length > 0 && (
-        <details className="group rounded-xl border border-border bg-card [&_summary::-webkit-details-marker]:hidden">
+        <details className="group rounded-xl border border-border [&_summary::-webkit-details-marker]:hidden">
           <summary className="cursor-pointer list-none px-4 py-3 text-sm text-muted-foreground hover:text-foreground">
-            <span className="group-open:hidden">Show</span>
-            <span className="hidden group-open:inline">Hide</span> {others.length} other listings
-            (accessories, games, unclear titles, financing ads)
+            {others.length} hidden (accessories, games, ads)
           </summary>
           <ul className="divide-y divide-border border-t border-border text-sm">
             {others.map((l) => (
@@ -201,7 +176,7 @@ function Results({
                   {l.title}
                 </a>
                 <span className="shrink-0 text-muted-foreground tabular">
-                  {l.priceCents !== null ? formatCents(l.priceCents) : "—"}
+                  {l.priceCents !== null ? formatCents(l.priceCents) : ""}
                 </span>
               </li>
             ))}
@@ -210,55 +185,26 @@ function Results({
       )}
 
       <p className="text-xs text-muted-foreground">
-        Listings come from OfferUp&apos;s public{" "}
+        Asking prices from{" "}
         <a
           href={result.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="underline underline-offset-2 hover:text-foreground"
         >
-          {topicName} page for {cityName}
+          OfferUp
         </a>
-        . Prices are asking prices, not sold prices, and &ldquo;typical&rdquo; is the median ask for
-        the same model on that page. Arbivo is not affiliated with OfferUp.
+        . &ldquo;% under&rdquo; compares with what the same model is usually listed for here. Not
+        affiliated with OfferUp.
       </p>
     </>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  hint,
-  accent,
-}: {
-  label: string;
-  value: React.ReactNode;
-  hint: string;
-  accent?: boolean;
-}) {
-  return (
-    <div className="min-w-0 rounded-xl border border-border bg-card p-3 sm:p-4">
-      <p className="truncate text-xs text-muted-foreground">{label}</p>
-      <p
-        className={`mt-1 text-lg font-semibold tracking-tight tabular sm:text-2xl ${accent ? "text-primary" : ""}`}
-      >
-        {value}
-      </p>
-      <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{hint}</p>
-    </div>
   );
 }
 
 function DealsSkeleton() {
   return (
     <div className="grid gap-6">
-      <PanelSkeleton className="h-32" />
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-24 rounded-xl" />
-        ))}
-      </div>
+      <PanelSkeleton className="h-28" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <Skeleton key={i} className="h-96 rounded-xl" />

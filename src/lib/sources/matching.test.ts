@@ -54,6 +54,9 @@ describe("matchListing", () => {
     expect(matchListing("GTA 6 PS5 CODE EDITTION", 6_500).kind).toBe("excluded");
     expect(matchListing("PS5 box only", 1_000).kind).toBe("excluded");
     expect(matchListing("Ps5 hdmi", 15_000).kind).toBe("excluded");
+    expect(matchListing("PS5 Game Bundle - 12 Titles", 25_000).kind).toBe("excluded");
+    expect(matchListing("**AS-IS** PS5 SLIM DIGITAL USE ONLY", 45_000).kind).toBe("excluded");
+    expect(matchListing("PS5 Disc Bundle - GTA 6 Ready", 74_900).kind).toBe("console");
     expect(
       matchListing("2 Pack BUNDLE PS4 controller for Sony PlayStation 4 console slim Pro", 8_500)
         .kind,
